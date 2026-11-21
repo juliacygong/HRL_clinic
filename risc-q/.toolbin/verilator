@@ -1,0 +1,10 @@
+#!/bin/bash
+# Shim for running the stock RISC-Q testbenches on macOS with brew Verilator 5.054,
+# which is newer than the WSL one the project was developed against. Three deltas:
+#   -Wno-fatal          : 5.054 promotes UNOPTPUBLIC (from SpinalHDL simPublic signals) to an error.
+#   (the WData/VlWide API change is handled by a patch to ext/SpinalHDL VerilatorBackend.scala)
+#   lz4 include/lib     : the brew verilator's FST writer needs lz4 headers, not on the default path.
+exec /opt/homebrew/bin/verilator -Wno-fatal \
+  -CFLAGS "-I/opt/homebrew/opt/lz4/include" \
+  -LDFLAGS "-L/opt/homebrew/opt/lz4/lib -llz4" \
+  "$@"
