@@ -63,7 +63,8 @@ case class RiscqRfWithPulseTableFiber(
     demodPulseNum: Int = 1,
     linkPipe: Int = 4,
     queueDepth: Int = 4,          // per-parameter TimedQueue depth in every drive/demod PulseGenerator
-    withTestTap: Boolean = false
+    withTestTap: Boolean = false,
+    dcache: Option[riscq.soc.fabric.DataCacheParam] = None
 ) extends Area {
   val w        = dataWidth
   // envelope read-port address width = the envelope RAM's own address width (log2Up(envDepth)). Derived,
@@ -81,7 +82,7 @@ case class RiscqRfWithPulseTableFiber(
   val riscvSoc = RiscvSoc(
     plugins = plugins, riscqCd = riscqCd,
     timeWidth = timeWidth, readoutAccWidth = readoutAccWidth, memDepth = memDepth, memWidth = memWidth,
-    memOutReg = memOutReg, rfAddrWidth = rfAddrWidth, withTestTap = withTestTap)
+    memOutReg = memOutReg, rfAddrWidth = rfAddrWidth, withTestTap = withTestTap, dcache = dcache)
   riscvSoc.time     := time
 
   // re-expose the host program/data image-load entry as a fabric node (the toplevel connects host

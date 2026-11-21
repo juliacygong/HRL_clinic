@@ -8,7 +8,7 @@ import spinal.lib.sim.SparseMemory
 import rvls.spinal.FileBackend
 import riscq.riscv.test.konata
 import riscq.memory.DualClockRam
-import riscq.soc.fabric.{RiscqFiber, TileLinkCpuMemFiber}
+import riscq.soc.fabric.{DataCacheParam, RiscqFiber, TileLinkCpuMemFiber}
 import riscq.riscv.RiscqParam
 import riscq.riscv.regfile.RegFilePlugin
 import riscq.riscv.test.RiscqProbe
@@ -21,10 +21,11 @@ import scala.collection.mutable.ArrayBuffer
  * single shared [[DualClockRam]] (slow port ← `iBus`, fast port ← `dBus`) mapped at `0x80000000`.
  * Everything sits in one clock domain (no CDC) — this sim only proves the bridge + fiber + decode.
  */
-case class RamOnFabricDut(plugins: Seq[Hostable], memDepth: Int, memOutReg: Boolean) extends Component {
+case class RamOnFabricDut(plugins: Seq[Hostable], memDepth: Int, memOutReg: Boolean,
+                          dcache: Option[DataCacheParam] = None) extends Component {
   val memOffset = 0x80000000L
 
-  val riscqFiber = RiscqFiber(plugins)
+  val riscqFiber = RiscqFiber(plugins, dcache = dcache)
   val ram = DualClockRam(
     width          = 32,
     depth          = memDepth,
@@ -84,9 +85,19 @@ object RamOnFabricSim extends App {
 
   // The clock-crossing Mem is one array with two clocked ports (iBus slowPort + dBus fastPort) — a
   // true dual-port RAM, which Verilator flags MULTIDRIVEN; intentional here, so silence that check.
+  // RISCQ_DCACHE=<sets>x<wordsPerLine> runs the same suite with the optional L1 D$ spliced in
+  // (RISCQ_DCACHE=1 ⇒ the 64x1 default). Unset ⇒ cacheless, the original DUT.
+  val dcache = sys.env.get("RISCQ_DCACHE").map {
+    case "1" | "true" => DataCacheParam()
+    case spec =>
+      val Array(sets, wpl) = spec.split("x").map(_.toInt)
+      DataCacheParam(sets = sets, wordsPerLine = wpl, cacheableBase = memBase, cacheableSize = memDepth * 4L)
+  }
+  println(s"[RamOnFabricSim] D-cache: ${dcache.map(c => s"${c.sets} sets x ${c.wordsPerLine} words (${c.capacityBytes} B)").getOrElse("off")}")
+
   val compiled = SimConfig.withFstWave
     .addSimulatorFlag("-Wno-MULTIDRIVEN")
-    .compile(RamOnFabricDut(param.plugins(), memDepth, memOutReg))
+    .compile(RamOnFabricDut(param.plugins(), memDepth, memOutReg, dcache))
   println(s"[RamOnFabricSim] RVLS/Spike per-instruction lock-step: ${if (withRvls) "ON" else "off"}")
 
   var passed = 0

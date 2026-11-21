@@ -65,6 +65,8 @@ case class PulseTableSoc(
     // floorplanned far from the converters. `linkPipe` is the per-direction depth.
     linkPipe: Int = 4,
     memDepth: Int = 4096,
+    // optional per-core L1 D$ (riscq.soc.fabric.DataCache); None = the cacheless design
+    dcache: Option[riscq.soc.fabric.DataCacheParam] = None,
     envDepth: Int = 1024,
     robDepth: Int = 1024,
     gatePulseNum: Int = 8,
@@ -169,7 +171,7 @@ case class PulseTableSoc(
         plugins = cp.plugins(), dspCd = dspCd, hostCd = hostCd, riscqCd = riscqCd,
         time = coreTimes(i), batchSize = N, dataWidth = w, adcBatch = adcBatch,
         envDepth = envDepth, readoutInterp = readoutInterp, gateInterp = gateInterp, demodInterp = demodInterp,
-        linkPipe = linkPipe, withTestTap = withTest, memDepth = memDepth, gatePulseNum = gatePulseNum,
+        linkPipe = linkPipe, withTestTap = withTest, memDepth = memDepth, gatePulseNum = gatePulseNum, dcache = dcache,
         queueDepth = queueDepth))
 
     // floorplan: keep each core's RiscvSoc a hard synth boundary so opt can't merge logic across the

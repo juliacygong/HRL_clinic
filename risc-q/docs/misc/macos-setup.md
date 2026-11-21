@@ -58,3 +58,9 @@ With the above, on macOS 15 / M-series:
 | `riscq.riscv.sim.RvTestSim` | 43/43 |
 | `riscq.soc.sim.RamOnFabricSim` | 25/25 |
 | `riscq.soc.sim.PulseTableSocCpuSim` | PASS |
+
+## Benchmark firmware
+
+`src/riscq/soc/sim/sw/bench/build.sh` rebuilds the `DCacheBenchSim` kernels; it needs
+`brew install riscv64-elf-gcc` (bottled, no source build). The ELFs are checked in, so the benchmark
+runs without it.

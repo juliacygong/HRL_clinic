@@ -56,10 +56,17 @@ case class DataMemBusToTilelink(p: DataMemBusParam) extends Component {
  * one cycle (non-blocking writes), reads pass through. The shim rides the simplified bus, so it never
  * has to speak Tilelink.
  *
+ * Optionally a [[DataCache]] is spliced in *ahead of* the shim (LSU → cache → shim → bridge), so a
+ * load that hits answers in one cycle without leaving the core, while stores and MMIO keep their exact
+ * current path and latency (the cache forwards them combinationally). `dcache = None` reproduces the
+ * previous wiring bit-for-bit.
+ *
  * @param plugins       the core's plugin list (e.g. `RiscqParam().plugins()`).
  * @param storeBufDepth posted-store buffer depth.
+ * @param dcache        optional L1 data-cache geometry; `None` = cacheless (the default).
  */
-case class RiscqFiber(plugins: Seq[Hostable], storeBufDepth: Int = 4)
+case class RiscqFiber(plugins: Seq[Hostable], storeBufDepth: Int = 4,
+                      dcache: Option[DataCacheParam] = None)
     extends Area {
   val iBus = Node.down()
   val dBus = Node.down()
@@ -73,6 +80,10 @@ case class RiscqFiber(plugins: Seq[Hostable], storeBufDepth: Int = 4)
   val coreCd = ClockDomain.current
 
   val riscq = Riscq(plugins)
+
+  /** The elaborated D-cache, if any. Set from inside the `rework` closure below (the cache must be
+   *  built in the data-node's component), so testbenches can reach its performance counters. */
+  var dataCache: Option[DataCache] = None
 
   val thread = Fiber build new Area {
     val iMaster = riscq.host[FetchPlugin].logic.iBus
@@ -95,7 +106,22 @@ case class RiscqFiber(plugins: Seq[Hostable], storeBufDepth: Int = 4)
     dBus.bus.component.rework {
       val bridge = DataMemBusToTilelink(dMaster.p)
       val shim = coreCd(PostedStoreShim(dMaster.p, storeBufDepth))  // stateful ⇒ pin to the core's reset
-      shim.io.up   <> dMaster
+      // Optional L1 D$ between the LSU and the shim. It sits on the CPU side of the posted-store
+      // buffer so a hit never reaches it, and stores still ack locally in one cycle; the shim's
+      // drain-before-read rule keeps store→load RAW correct for the misses that do go downstream.
+      val cache = dcache.map { cp =>
+        val c = coreCd(DataCache(dMaster.p, cp))                     // stateful ⇒ core's reset
+        dataCache = Some(c)
+        c
+      }
+      cache match {
+        case Some(c) =>
+          c.io.invalidate := False
+          c.io.up    <> dMaster
+          shim.io.up <> c.io.down
+        case None =>
+          shim.io.up <> dMaster
+      }
       bridge.io.dm <> shim.io.down
       dBus.bus << bridge.io.tl
     }

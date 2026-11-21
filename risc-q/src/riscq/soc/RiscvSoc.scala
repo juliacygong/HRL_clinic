@@ -9,7 +9,7 @@ import spinal.lib.bus.tilelink
 import spinal.lib.bus.tilelink.fabric.{Node, MasterBus}
 import spinal.lib.bus.misc.SizeMapping
 import riscq.memory.{Bram, HalfUram, Uram}
-import riscq.soc.fabric.{RiscqFiber, TileLinkCpuMemFiber, MemMapFiber}
+import riscq.soc.fabric.{DataCacheParam, RiscqFiber, TileLinkCpuMemFiber, MemMapFiber}
 import riscq.soc.rf.TimeMemMap
 import riscq.soc.link.{RfLinkBridge, ReadoutResult, ReadoutResultSink, RfCmd}
 
@@ -52,6 +52,9 @@ case class RiscvSoc(
     rfAddrWidth: Int = 18,
     // test harness: add a second master into the CPU data-bus decode (a sim drives it directly).
     withTestTap: Boolean = false,
+    // optional L1 D$ in front of the CPU's data path (see riscq.soc.fabric.DataCache). None = the
+    // cacheless design; the cache only covers the CPU RAM window, never the RF/control map.
+    dcache: Option[DataCacheParam] = None,
     // host-load master params (the BRAM slow-port image load). Must match what the parent's host fabric
     // presents to `iLoad` (source-id width included), so keep it a single shared definition.
     hostLoadM2s: tilelink.M2sParameters = RiscvSoc.defaultHostLoadM2s,
@@ -77,7 +80,7 @@ case class RiscvSoc(
   // RiscvSoc elaborates in its parent's clock domain (the dsp clock) — that implicit `ClockDomain.current`
   // is the single clock for the BRAM, the instruction arbiter and the `iLoad` slave-IO. `riscqCd` (same
   // clock, core reset) is passed in and wraps only the CPU + control fibers below.
-  val riscqFiber = riscqCd(RiscqFiber(plugins))
+  val riscqFiber = riscqCd(RiscqFiber(plugins, dcache = dcache))
   // CPU instruction/data RAM: block RAM by default, UltraRAM with `useUram`. Both expose the same two
   // true-dual-port read/write ports (port0/port1, here single-clock in the implicit dsp domain).
   // Only DEEP memories (memDepth > 4096) use a HalfUram: it packs two 32-bit words per 64-bit UltraRAM
