@@ -105,7 +105,14 @@ object GenPulseTableSocJson extends App {
     adcBatch      = adcBatch,
     dspFreqHz     = dspFreqHz,
     vivado        = vivadoMode,
-    qickGen       = if (qickMode) Some(qickParams) else None)
+    qickGen       = if (qickMode) Some(qickParams) else None,
+    // RISCQ_DCACHE=<sets>x<wordsPerLine> splices the optional L1 D$ (riscq.soc.fabric.DataCache) into every
+    // core, covering exactly the CPU RAM window. Unset ⇒ the cacheless design.
+    dcache        = sys.env.get("RISCQ_DCACHE").map { spec =>
+      val Array(sets, wpl) = spec.split("x").map(_.toInt)
+      riscq.soc.fabric.DataCacheParam(sets = sets, wordsPerLine = wpl,
+        cacheableBase = 0x80000000L, cacheableSize = BigInt(int("mem_depth")) * 4, withPerfCounters = false)
+    })
 
   // QICK gens: genFreq= (else the dsp clock) and the config's dsp clock, so nsamp = round(dur × gen/dsp). When
   // the two differ, the bridge's leadTime (gen_v6's 32-cycle accept → output latency, counted in dsp cycles)

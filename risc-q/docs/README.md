@@ -91,6 +91,7 @@ The multi-qubit SoC tying cores to converter-edge DSP over a narrow posted link.
 | [BramFiber](soc/BramFiber.md) | Clock-crossing BRAM-blackbox bank as a fabric slave |
 | [BramWriteFiber](soc/BramWriteFiber.md) | Write-only clock-crossing BRAM bank (host-loaded envelope memory) |
 | [PostedStoreShim](soc/PostedStoreShim.md) | Local-ack posted-store adapter |
+| [DataCache](soc/DataCache.md) | Optional L1 data cache on the core's data bus (experiment, off by default) |
 | **link** — [RfLinkBridge](soc/RfLinkBridge.md) | Core-side posted-write funnel |
 | [RfLink](soc/RfLink.md) | The down-link payload, pipe, and demux |
 | [ReadoutResultLink](soc/ReadoutResultLink.md) | The readout result up-path |

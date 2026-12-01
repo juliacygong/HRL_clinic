@@ -59,7 +59,16 @@ object PulseTableSocCpuSim extends App {
                                                  // host write) so it can't trip a spurious Tilelink decoder-miss —
                                                  // mirrors PulseTableSocSim; on hardware this state powers up defined.
     .compile {
-      val dut = PulseTableSoc(qubitNum, dacMap, adcMap, withTest = false)
+      // RISCQ_DCACHE=<sets>x<wordsPerLine> (or =1 for the default geometry) builds each core with the
+      // optional L1 D$ — the end-to-end check that the cache leaves the RF/MMIO path alone.
+      val dcache = sys.env.get("RISCQ_DCACHE").map {
+        case "1" | "true" => riscq.soc.fabric.DataCacheParam()
+        case spec =>
+          val Array(sets, wpl) = spec.split("x").map(_.toInt)
+          riscq.soc.fabric.DataCacheParam(sets = sets, wordsPerLine = wpl)
+      }
+      println(s"[PulseTableSocCpuSim] D-cache: ${dcache.map(c => s"${c.sets}x${c.wordsPerLine} (${c.capacityBytes} B)").getOrElse("off")}")
+      val dut = PulseTableSoc(qubitNum, dacMap, adcMap, withTest = false, dcache = dcache)
       dut.riscqArea.time.simPublic()
       dut.riscqArea.riscqCores(0).startTime.simPublic()
       dut.riscqArea.riscqCores(0).gatePulse.valid.simPublic()

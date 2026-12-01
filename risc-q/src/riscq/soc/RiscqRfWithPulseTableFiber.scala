@@ -71,7 +71,8 @@ case class RiscqRfWithPulseTableFiber(
     qickGen: Option[QickGenParams] = None,
     // QICK gen clock domain (DAC fabric clock, QickGenParams.genFreqHz): each QICK channel crosses into it
     // through axis_cdcsync_v1. Required when `qickGen` is set.
-    genCd: ClockDomain = null
+    genCd: ClockDomain = null,
+    dcache: Option[riscq.soc.fabric.DataCacheParam] = None
 ) extends Area {
   require(qickGen.isEmpty || genCd != null, "qickGen needs genCd (the gen's DAC fabric clock domain)")
   val w        = dataWidth
@@ -94,7 +95,7 @@ case class RiscqRfWithPulseTableFiber(
     memOutReg = memOutReg, rfAddrWidth = rfAddrWidth, withTestTap = withTestTap,
     // CPU data RAM on the shim's direct port: off for now (the compiler's register promotion leaves the hot
     // loops without RAM loads, so it buys little, and it is the most timing-critical path)
-    ramDirect = false)
+    ramDirect = false, dcache = dcache)
   riscvSoc.time     := time
 
   // re-expose the host program/data image-load entry as a fabric node (the toplevel connects host
