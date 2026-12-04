@@ -240,6 +240,8 @@ generate
       bram_dp_xpm
       #(
          .OUT_REG_ENA   (1),
+         // block RAM always: XPM's "auto" turns a 2048-deep table (N = 11) into LUT RAM
+         .MEMORY_PRIMITIVE ("block"),
          // Memory address size.
          .N  (N),
          // Data width.
@@ -266,6 +268,7 @@ generate
             bram_dp_xpm
             #(
                .OUT_REG_ENA   (1),
+               .MEMORY_PRIMITIVE ("block"),
                // Memory address size.
                .N  (N),
                // Data width.

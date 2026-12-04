@@ -80,10 +80,44 @@ dropped pulse, and the program ran to completion (status `0xD04E0000`).
 
 ![3 generators](multigen_sim3.png)
 
+## Hardware fit (Vivado 2024.1)
+
+Post-synthesis utilization of the RISC-Q design block (`riscq_bd_top_0`; the PS, RF data converter, SmartConnects and
+envelope FIFO add about 17k LUTs and 10 block RAMs more):
+
+| Resource (available) | 2-gen loopback build | 16 gens, first build | 16 gens, block-RAM fix |
+|---|---|---|---|
+| LUTs (425,280) | 19,849 (4.7%) | 492,556 (115.8%) | 115,889 (27.3%) |
+| … used as memory (213,600) | 4,401 (2.1%) | 327,990 (153.6%) | 32,950 (15.4%) |
+| Flip-flops (850,560) | 32,919 (3.9%) | 200,464 (23.6%) | 185,081 (21.8%) |
+| Block RAM, 36 Kb (1,080) | 197 (18.2%) | 568 (52.6%) | 1,029 (95.3%) |
+| DSP blocks (4,272) | 207 (4.8%) | 1,369 (32.0%) | 1,369 (32.0%) |
+| UltraRAM (80) | 1 | 1 | 1 |
+
+One generator channel:
+
+| Part | 2-gen build (4096-sample tables) | 16-gen build, fix (2048-sample tables) |
+|---|---|---|
+| Whole channel | 6,620 LUT, 10,740 FF, 96 BRAM, 83 DSP | 6,806 LUT, 10,859 FF, 64 BRAM, 83 DSP |
+| QICK generator | 5,839 LUT, 9,653 FF, 96 BRAM | 5,834 LUT, 9,649 FF, 64 BRAM |
+| WaveWordBridge | 371 LUT, 203 FF | 440 LUT, 259 FF |
+| Clock-crossing FIFO | 175 LUT, 457 FF | 176 LUT, 457 FF |
+
+**The block-RAM fix.** In the first build, the envelope tables of each generator did not fit in block RAM.
+QICK's memory wrapper (`firmware/hdl/bram_dp_xpm.sv`) left the memory type to Vivado (`MEMORY_PRIMITIVE "auto"`).
+Vivado put a 4096-deep table in block RAM but a 2048-deep one in LUTs, about 26,000 LUTs per generator, which
+overflowed the chip. The wrapper now has a `MEMORY_PRIMITIVE` parameter, which defaults to `"auto"`, so nothing
+else changes. The generator (`firmware/ip/axis_signal_gen_v6/src/signal_gen_top.v`) sets it to `"block"` for its
+envelope tables.
+
+**Placement and timing.** The design places: global and detail placement complete with the block RAM at 95%. But
+timing does not close yet. Vivado's estimate after placement is WNS −1.398 ns and TNS −2842 ns against the 2 ns
+clock. The 2-gen loopback build estimated −0.2 ns at the same stage and closed. Post-placement optimization was
+still running when this was written.
+
 ## Not covered yet
 
-- **Hardware fit and timing.** The Vivado build of this config was still running when these results were written.
-  Its resource and timing numbers will be added here when it finishes.
+- **Timing closure** of the 16-gen build (see above).
 - **Board test.** Nothing has run on the board yet.
 - **Vivado's simulator (xsim).** It doesn't work for this check: under xsim the generators never put out samples,
   for Gabe's unmodified 2-generator design too. Use Verilator.
