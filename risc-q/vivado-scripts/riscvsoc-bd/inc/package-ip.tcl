@@ -65,7 +65,8 @@ for {set i 0} {$i < 16} {incr i} {
 }
 
 # QICK variant: genClk (the gens' DAC fabric clock) carries every QICKDAC{d}_AXIS gen sample stream; the
-# gens' AXI-Lite registers and envelope streams (QICKGEN{c}_{GATE,RO}_{S_AXI,S0_AXIS}) are on hostClk.
+# gens' AXI-Lite registers and envelope streams (QICKGEN{c}_{GATE,RO}_{S_AXI,S0_AXIS}, or one shared
+# QICKENV_S0_AXIS) are on hostClk.
 if {$QICK} {
   ipx::add_bus_parameter FREQ_HZ [ipx::get_bus_interfaces genClk -of_objects [ipx::current_core]]
   set_property value $GEN_FREQ [ipx::get_bus_parameters FREQ_HZ \
@@ -76,7 +77,8 @@ if {$QICK} {
     ipx::associate_bus_interfaces -busif $_n -clock dspClk  -remove [ipx::current_core]
     ipx::associate_bus_interfaces -busif $_n -clock hostClk -remove [ipx::current_core]
   }
-  foreach _b [ipx::get_bus_interfaces QICKGEN* -of_objects [ipx::current_core]] {
+  foreach _b [concat [ipx::get_bus_interfaces QICKGEN* -of_objects [ipx::current_core]] \
+                    [ipx::get_bus_interfaces QICKENV* -of_objects [ipx::current_core]]] {
     set _n [get_property NAME $_b]
     ipx::associate_bus_interfaces -busif $_n -clock hostClk [ipx::current_core]
     ipx::associate_bus_interfaces -busif $_n -clock dspClk -remove [ipx::current_core]

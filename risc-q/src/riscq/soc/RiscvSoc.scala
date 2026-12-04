@@ -89,7 +89,7 @@ case class RiscvSoc(
   // CPU RAM read latency (must match the storage chosen below: Uram/HalfUram pipeNum 1 -> 3, Bram 1 + outReg)
   val ramReadLatency = if (useUram) 3 else 1 + memOutReg.toInt
   val riscqFiber = riscqCd(RiscqFiber(plugins,
-    rfDirect  = if (rfDirect) Some((BigInt(rfBase), BigInt(4 << 16))) else None,
+    rfDirect  = if (rfDirect) Some((BigInt(rfBase), BigInt(1) << rfAddrWidth)) else None,
     ramDirect = if (ramDirect) Some((BigInt(0x80000000L), BigInt(memDepth) * memWidth / 8, ramReadLatency, log2Up(memDepth)))
                 else None))
   // CPU instruction/data RAM: block RAM by default, UltraRAM with `useUram`. Both expose the same two
@@ -161,7 +161,7 @@ case class RiscvSoc(
   // ── posted-link bridge + core-local readout-result sink (riscqCd) ──
   val posted = riscqCd { new Composite(this, "posted") {
     val bridge = RfLinkBridge(rfAddrWidth)
-    bridge.up at SizeMapping(rfBase, 4 << 16) of dMemPortDec
+    bridge.up at SizeMapping(rfBase, BigInt(1) << rfAddrWidth) of dMemPortDec
     bridge.up.setUpConnection(a = StreamPipe.FULL, d = StreamPipe.FULL)
 
     val sink = ReadoutResultSink(readoutAccWidth, resAddr = 0x4200, realAddr = 0x4204, imagAddr = 0x4208)

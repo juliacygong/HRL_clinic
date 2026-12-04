@@ -105,14 +105,19 @@ object GenPulseTableSocJson extends App {
     adcBatch      = adcBatch,
     dspFreqHz     = dspFreqHz,
     vivado        = vivadoMode,
-    qickGen       = if (qickMode) Some(qickParams) else None)
+    qickGen       = if (qickMode) Some(qickParams) else None,
+    // optional QICK keys: "qick_gen_num" drive gens per core (default 2; its dac_map rows then list that many
+    // DACs), "qick_shared_env" one envelope stream / FIFO for all gens (default false)
+    qickGenNum    = intOr("qick_gen_num", 2),
+    qickSharedEnv = boolOr("qick_shared_env", false))
 
   // QICK gens: genFreq= (else the dsp clock) and the config's dsp clock, so nsamp = round(dur × gen/dsp). When
   // the two differ, the bridge's leadTime (gen_v6's 32-cycle accept → output latency, counted in dsp cycles)
   // is rescaled to the same wall-clock time: round(32 × dsp/gen) (16 at 307.2 / 599.04 MHz), so a pulse still
   // leaves the DAC at its startTime instead of ~50 ns early. At the default (gen = dsp = 500 MHz) both are as before.
   def qickParams = {
-    val q0  = riscq.soc.qick.QickGenParams()
+    // "qick_env_n": log2 of each gen's envelope-table depth (QickGenParams.envN, default 12 = 4096 samples)
+    val q0  = riscq.soc.qick.QickGenParams(envN = intOr("qick_env_n", 12))
     val gen = genFreqHz.getOrElse(dspFreqHz)
     if (gen == dspFreqHz) q0.copy(genFreqHz = gen, dspFreqHz = dspFreqHz)
     else q0.copy(genFreqHz = gen, dspFreqHz = dspFreqHz,

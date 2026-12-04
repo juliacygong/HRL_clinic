@@ -22,6 +22,7 @@ Host map (riscq.map.SocMap for software/configs/zcu216-qick-1q.json; AXI window 
 """
 import argparse
 import os
+import re
 import struct
 import sys
 import time
@@ -42,17 +43,31 @@ MEM_BASE = 0x8000_0000          # CPU address of the unified I+D RAM
 CORE_RAM, CORE_RAM_BYTES = 0x00000, 0x4000
 HOST_CTRL, HOST_RESET = 0x50000, 0x0
 HOST_TIME_OFF_LO, HOST_TIME_OFF_HI = 0x40, 0x44
-# QICK builds with bridge status (PulseTableSoc host ctrl): 3 sticky bits per gen, gate then readout
+# QICK builds with bridge status (PulseTableSoc host ctrl): 3 sticky bits per gen in drive order (gate, readout,
+# then RF channels 3 ..), 10 gens per word: gens 0-9 at 0x48 (clear 0x4C), gens 10-19 at 0x50 (clear 0x54)
 HOST_QICK_STATUS, HOST_QICK_CLEAR = 0x48, 0x4C
+HOST_QICK_STATUS1, HOST_QICK_CLEAR1 = 0x50, 0x54
 QICK_FLAGS = ("dropOut", "dropSched", "late")
+QICK_GENS = ["gate", "ro"]           # drive order; main() extends it from the bitstream (a many-gen build)
 
 
 def qick_status_text(st):
     parts = []
-    for k, gen in enumerate(("gate", "ro")):
+    for k, gen in enumerate(QICK_GENS):
         bits = [n for i, n in enumerate(QICK_FLAGS) if (st >> (3 * k + i)) & 1]
-        parts.append(f"{gen}: {', '.join(bits) if bits else 'ok'}")
-    return "; ".join(parts)
+        if bits or len(QICK_GENS) <= 2:
+            parts.append(f"{gen}: {', '.join(bits) if bits else 'ok'}")
+    return "; ".join(parts) or f"all {len(QICK_GENS)} gens ok"
+
+
+def gen_name(spec):
+    """--env GEN: gate / ro / chK, or a compiler gen channel (the N of prog_genN.env): 0 = gate, 1 = ro, K >= 3 =
+    chK (channel 2 is the demod, it has no gen)."""
+    if spec in ("gate", "ro") or re.fullmatch(r"ch\d+", spec):
+        return spec
+    if spec.isdigit() and int(spec) != 2:
+        return {0: "gate", 1: "ro"}.get(int(spec), f"ch{spec}")
+    raise ValueError(f"--env takes gate, ro, chK or a gen channel 0, 1, 3 .. as GEN, got {spec!r}")
 STATUS_DONE_MASK, STATUS_DONE = 0xFFFF0000, 0xD04E0000
 
 
@@ -205,7 +220,8 @@ def load_envelope(ranges, gen, env_file, chunk=2048):
         raise ValueError(f"{env_file}: {len(words)} B is not whole (I, Q) int16 pairs")
     n = len(words) // 4
     g_base, g_size = ranges[f"QICKGEN0_{gen.upper()}_S_AXI"]
-    f_base, f_size = ranges[f"envfifo_qickgen0_{gen}"]
+    # one FIFO per gen, or a build's single shared one (qick_shared_env): only the gen with WE set takes the words
+    f_base, f_size = ranges.get(f"envfifo_qickgen0_{gen}") or ranges["envfifo_qickenv"]
     g, f = pynq.MMIO(g_base, g_size), pynq.MMIO(f_base, f_size)
     f.write(FIFO_ISR, 0xFFFFFFFF)
     f.write(FIFO_TDFR, 0xA5)                        # TX reset
@@ -314,7 +330,8 @@ def main():
     ap.add_argument("--timeout", type=float, default=10.0)
     ap.add_argument("--env", action="append", default=[], metavar="GEN=FILE",
                     help="load an envelope table before the run: gate=prog_gen0.env (GEN_CH 0 -> gate gen "
-                         "-> DAC 0) or ro=prog_gen1.env (GEN_CH 1 -> readout gen -> DAC 1); repeatable")
+                         "-> DAC 0) or ro=prog_gen1.env (GEN_CH 1 -> readout gen -> DAC 1); a many-gen build also takes "
+                         "the gen channel, e.g. 9=prog_gen9.env (the build's dac_map gives its DAC); repeatable")
     ap.add_argument("--repeat", type=int, default=1, help="rerun the program N times (0 = until Ctrl-C), "
                     "--period seconds apart — for a scope")
     ap.add_argument("--period", type=float, default=0.01)
@@ -360,11 +377,19 @@ def main():
     tile_status(rfdc)
 
     ranges = hwh_ranges(a.bit)
+    extra = sorted(int(m.group(1)) for k in ranges if (m := re.fullmatch(r"QICKGEN0_CH(\d+)_S_AXI", k)))
+    QICK_GENS[2:] = [f"ch{k}" for k in extra]
     for spec in a.env:
         gen, _, path = spec.partition("=")
-        if gen not in ("gate", "ro") or not path:
-            sys.exit(f"--env takes gate=FILE or ro=FILE, got {spec!r}")
-        if f"envfifo_qickgen0_{gen}" not in ranges:
+        try:
+            gen = gen_name(gen)
+        except ValueError as e:
+            sys.exit(str(e))
+        if not path:
+            sys.exit(f"--env takes GEN=FILE, got {spec!r}")
+        if f"QICKGEN0_{gen.upper()}_S_AXI" not in ranges:
+            sys.exit(f"this bitstream has no {gen} gen (gens: {', '.join(QICK_GENS)})")
+        if f"envfifo_qickgen0_{gen}" not in ranges and "envfifo_qickenv" not in ranges:
             sys.exit("this bitstream has no envelope FIFOs (built before the bd-build.tcl envfifo change)")
         load_envelope(ranges, gen, path)
 
@@ -381,13 +406,17 @@ def main():
     try:
         while True:
             if a.qick_status:
-                win.write32(HOST_CTRL + HOST_QICK_CLEAR, 0x3F)
-                win.write32(HOST_CTRL + HOST_QICK_CLEAR, 0)
+                for clr in (HOST_QICK_CLEAR, HOST_QICK_CLEAR1)[:1 + (len(QICK_GENS) > 10)]:
+                    win.write32(HOST_CTRL + clr, 0x3FFFFFFF)
+                    win.write32(HOST_CTRL + clr, 0)
             run_core(win, image, syms, a.wait or a.repeat != 1 or bool(a.capture), a.timeout)
             i += 1
             if a.qick_status and image is not None:
                 time.sleep(a.settle)
-                st = win.read32(HOST_CTRL + HOST_QICK_STATUS) & 0x3F
+                st = win.read32(HOST_CTRL + HOST_QICK_STATUS) & 0x3FFFFFFF
+                if len(QICK_GENS) > 10:
+                    st |= (win.read32(HOST_CTRL + HOST_QICK_STATUS1) & 0x3FFFFFFF) << 30
+                st &= (1 << 3 * len(QICK_GENS)) - 1
                 status_any |= st
                 status_runs += st != 0
                 if st:

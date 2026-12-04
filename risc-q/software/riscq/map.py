@@ -111,6 +111,11 @@ class SocParams:
     # default-build value; only SocMap's geometry follows adc_batch.
     adc_batch: int = ADC_BATCH
     gen_freq_hz: float | None = None
+    # QICK builds: drive gens per core (optional JSON "qick_gen_num", default 2 = gate + readout drive; more
+    # become RF channels 3 .., after the demod) and log2 of each gen's envelope-table depth ("qick_env_n",
+    # default 12 = 4096 samples). dac_map rows then list qick_gen_num DACs, in drive order.
+    qick_gen_num: int = 2
+    qick_env_n: int = 12
 
     @property
     def readout_max_win_log2(self) -> int:
@@ -128,6 +133,10 @@ class SocParams:
         if adc_batch not in (4, 8):
             raise ValueError(f"adc_batch must be 4 or 8, got {adc_batch}")
         gen_freq_hz = raw.pop("gen_freq_hz", None)
+        qick_gen_num = int(raw.pop("qick_gen_num", 2))
+        qick_env_n = int(raw.pop("qick_env_n", 12))
+        if qick_gen_num < 2:
+            raise ValueError(f"qick_gen_num must be >= 2, got {qick_gen_num}")
         if raw.get("readout_max_win_log2", None) is not None and adc_batch != ADC_BATCH:
             raw.pop("readout_max_win_log2")                # follows adc_batch (asserted by GenPulseTableSocJson)
         for key, value in _FIXED.items():  # fixed constants may be stated, never changed
@@ -140,6 +149,7 @@ class SocParams:
         adc_map = raw.pop("adc_map", None)  # co-sim model needs them), unlike the hardware-only knobs below
         raw.pop("queue_depth", None)        # hardware-only TimedQueue depth; software uses slot count, not depth
         raw.pop("capture_adcs", None)       # hardware-only: extra raw ADC capture buffers (board test infrastructure)
+        raw.pop("qick_shared_env", None)    # hardware-only: one envelope stream / FIFO for every QICK gen
         unknown = set(raw) - set(_FIELDS)
         if unknown:
             raise ValueError(f"unknown SocParams fields: {sorted(unknown)}")
@@ -154,6 +164,8 @@ class SocParams:
         kwargs["adc_batch"] = adc_batch
         if gen_freq_hz is not None:
             kwargs["gen_freq_hz"] = float(gen_freq_hz)
+        kwargs["qick_gen_num"] = qick_gen_num
+        kwargs["qick_env_n"] = qick_env_n
         return cls(**kwargs)
 
     def to_json(self) -> str:
@@ -166,6 +178,10 @@ class SocParams:
             out["adc_batch"] = self.adc_batch
         if self.gen_freq_hz is not None:
             out["gen_freq_hz"] = self.gen_freq_hz
+        if self.qick_gen_num != 2:
+            out["qick_gen_num"] = self.qick_gen_num
+        if self.qick_env_n != 12:
+            out["qick_env_n"] = self.qick_env_n
         return json.dumps(out, indent=4)
 
 
@@ -218,7 +234,9 @@ class SocMap:
     RF_READOUT = 0x20000            # readout drive channel base
     RF_DEMOD = 0x30000              # demod carrier: a drive channel (fire@0/freq@4/table@0x10../startTime@0x4100)
     #                                 firing the demod IS the readout (carrier-triggered decoder, no arm);
-    #                                 0x40000 stays reserved/unmapped (no decoder register window).
+    #                                 0x40000 stays reserved/unmapped (no decoder register window), except
+    #                                 in a build with qick_gen_num > 2: RF channel k (3 .. qick_gen_num), a QICK
+    #                                 drive channel like the gate, sits at RF_GATE + k * 0x10000.
     # per drive channel (offsets from the channel base; PulseParamBufferParams):
     RF_FIRE = 0x0                   # write slot index (low bits) -> enqueue
     RF_FREQ = 0x4                   # carrier freq code at data[31:16]
@@ -238,6 +256,8 @@ class SocMap:
     HOST_TIME_OFF_HI = 0x44
     HOST_QICK_STATUS = 0x48         # QICK builds: bridge sticky flags, 3 per gen (dropOut, dropSched, late)
     HOST_QICK_CLEAR = 0x4C          # level clear mask for HOST_QICK_STATUS (write the bits, then 0)
+    HOST_QICK_STATUS1 = 0x50        # QICK builds: flags of gens 10-19 (10 gens per word, e.g. a 16-gen core)
+    HOST_QICK_CLEAR1 = 0x54         # level clear mask for HOST_QICK_STATUS1
 
     LEAD = LEAD
 
@@ -311,7 +331,12 @@ class SocMap:
         """The logical RF channels, indexed by the ParamTable `channel` field: 0 = gate drive
         (gate_pulse_num slots, 4 samples/line), 1 = readout drive (1 slot, 1 sample/line), 2 = demod
         carrier (1 slot, 1 ADC-batch sample/line — an envelope fed to the readout decoder; its
-        carrier freq is set separately via set_freq with an ADC-rate demod_freq_to_code code)."""
+        carrier freq is set separately via set_freq with an ADC-rate demod_freq_to_code code). A QICK build
+        with qick_gen_num > 2 adds channels 3 .. qick_gen_num: QICK drive channels like the gate (the
+        envelope lives in each gen's own table)."""
+        extra = [ChannelInfo(k, f"RF_CH{k}", self.RF_GATE + k * 0x10000, self.params.gate_pulse_num,
+                             self.gate_samples_per_line, self.gate_line_bytes)
+                 for k in range(3, self.params.qick_gen_num + 1)]
         return [
             ChannelInfo(0, "RF_CH0", self.RF_GATE, self.params.gate_pulse_num,
                         self.gate_samples_per_line, self.gate_line_bytes),
@@ -319,7 +344,7 @@ class SocMap:
                         self.ro_samples_per_line, self.ro_line_bytes),
             ChannelInfo(2, "RF_CH2", self.RF_DEMOD, 1,
                         self.demod_samples_per_line, self.demod_line_bytes),
-        ]
+        ] + extra
 
     def channel(self, index: int) -> ChannelInfo:
         chans = self.channels()
@@ -330,6 +355,8 @@ class SocMap:
     def env_base(self, index: int, core: int) -> int:
         """Host base of `core`'s envelope RAM for channel `index` (0 gate / 1 ro / 2 demod)."""
         self.channel(index)   # validate the index (ValueError on unknown)
+        if index > 2:
+            raise ValueError(f"channel {index} is a QICK drive channel: its envelope is in its gen's own table")
         return (self.gate_env, self.ro_env, self.demod_env)[index](core)
 
     # ── channel -> converter map: the build's dac_map/adc_map when it carries them (sim-2q1c and any
@@ -388,7 +415,7 @@ class SocMap:
             out.append(MapEntry(f"core{c}_ro_env", self.ro_env(c), self.ro_env_bytes, "env_ro"))
             out.append(MapEntry(f"core{c}_demod_env", self.demod_env(c), self.demod_env_bytes, "env_demod"))
         out.append(MapEntry("robs", self.robs(), self.rob_bytes, "robs_ro"))
-        out.append(MapEntry("host_ctrl", self.host_ctrl, 0x50, "ctrl_wo"))
+        out.append(MapEntry("host_ctrl", self.host_ctrl, 0x58, "ctrl_wo"))
         return out
 
     # ── generated firmware inputs ──

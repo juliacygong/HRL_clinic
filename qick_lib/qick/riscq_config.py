@@ -11,7 +11,7 @@ TRIGGER_PORT = 1
 PIN_PORT = 0
 GEN_FREQ_MHZ = 500.0       # axis_signal_gen_v6 clock (= the dsp clock, fixed by the controller design)
 GEN_SAMPS_PER_CLK = 16     # QICK N_DDS
-GEN_ENV_N = 12             # QICK N (QickGenParams.envN)
+GEN_ENV_N = 12             # QICK N (QickGenParams.envN) by default; a build's qick_env_n overrides it
 REFCLK_MHZ = 245.76        # RF reference; QICK derives every DDS rate as refclk * fs_mult / fdds_div
 # fs = 16 * 500 = 8000 MS/s is not an integer multiple of refclk, so express it as fs_mult / fdds_div = 3125 / 96
 _FS_RATIO = Fraction(GEN_SAMPS_PER_CLK * GEN_FREQ_MHZ).limit_denominator(10**6) / Fraction(REFCLK_MHZ).limit_denominator(10**6)
@@ -43,7 +43,8 @@ class RvConfig(QickConfig):
         fs = GEN_SAMPS_PER_CLK * f_gen
         # axis_signal_gen_v6 as the QICK driver describes it (drivers/generator.py, AxisSignalGen), with the
         # QickGenParams defaults for N and N_DDS: maxlen = 2**N * N_DDS
-        gen = {'type': 'axis_signal_gen_v6', 'fullpath': 'riscq', 'maxlen': 2**GEN_ENV_N * GEN_SAMPS_PER_CLK,
+        env_n = getattr(soc_map.params, 'qick_env_n', GEN_ENV_N)
+        gen = {'type': 'axis_signal_gen_v6', 'fullpath': 'riscq', 'maxlen': 2**env_n * GEN_SAMPS_PER_CLK,
                'complex_env': True, 'samps_per_clk': GEN_SAMPS_PER_CLK, 'maxv_scale': 1.0, 'has_dds': True,
                'b_dds': 32, 'b_phase': 32, 'maxv': 32766, 'has_mixer': False, 'revision': 6, 'version': '1.0',
                'dac': '00', 'fs': fs, 'fs_mult': GEN_FS_MULT, 'fs_div': GEN_FS_DIV, 'interpolation': 1,
@@ -73,7 +74,7 @@ class RvConfig(QickConfig):
 
     def description(self):
         p, m = self.soc_map.params, self.soc_map
-        names = ['gate drive', 'readout drive', 'demod carrier']
+        names = ['gate drive', 'readout drive', 'demod carrier'] + ['drive'] * (len(m.channels()) - 3)
         lines = [f"RISC-Q SoC '{p.name}', software version {self['sw_version']}",
                  f"\n\tCore clock (dsp): {p.dsp_freq_hz / 1e6:.3f} MHz, {m.mem_bytes} bytes of RAM, multiply {'on' if p.with_mul else 'off'}",
                  f"\n\t{len(self['gens'])} pulse channels:"]

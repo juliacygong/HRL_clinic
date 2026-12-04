@@ -52,10 +52,12 @@ source $INC/rfdc-connect.tcl
 # S_AXIS, and one per gen's envelope stream (QICKGEN*_S0_AXIS): a TX-only AXI4-Stream FIFO the PS fills
 # word by word (TDFD) and launches by writing the byte count (TLR), the same I/Q words QICK's DMA would
 # send while the gen's WE register is set. Envelope-shaped pulses (arb / flat_top ramps) need it.
+# A build with a shared envelope stream (qick_shared_env) has one QICKENV_S0_AXIS for every gen instead, so one
+# FIFO (envfifo_qickenv); the host sets WE on one gen at a time.
 set _qick_saxi [expr {$QICK ? [get_bd_intf_pins -quiet $TOP/QICKGEN*_S_AXI] : {}}]
 set _qick_fifos {}
-foreach _s [expr {$QICK ? [get_bd_intf_pins -quiet $TOP/QICKGEN*_S0_AXIS] : {}}] {
-  # QICKGEN0_GATE_S0_AXIS -> envfifo_qickgen0_gate
+foreach _s [expr {$QICK ? [get_bd_intf_pins -quiet $TOP/QICK*_S0_AXIS] : {}}] {
+  # QICKGEN0_GATE_S0_AXIS -> envfifo_qickgen0_gate, QICKENV_S0_AXIS -> envfifo_qickenv
   set _f [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_fifo_mm_s:4.3 \
     envfifo_[string tolower [regsub {_S0_AXIS$} [lindex [split $_s /] end] {}]]]
   set_property -dict [list CONFIG.C_USE_RX_DATA {0} CONFIG.C_USE_TX_CTRL {0} CONFIG.C_USE_TX_CUT_THROUGH {0} \
@@ -64,6 +66,21 @@ foreach _s [expr {$QICK ? [get_bd_intf_pins -quiet $TOP/QICKGEN*_S0_AXIS] : {}}]
   connect_bd_net [get_bd_pins $CLKIFC/hostClk] [get_bd_pins $_f/s_axi_aclk]
   connect_bd_net [get_bd_pins ps_rst/peripheral_aresetn] [get_bd_pins $_f/s_axi_aresetn]
   lappend _qick_fifos [get_bd_intf_pins $_f/S_AXI]
+}
+# A SmartConnect has at most 16 manager ports: when the gens' registers would overflow it (a many-gen core), they
+# hang off a second SmartConnect (qick_smartconnect, hostClk) on one port of the first.
+set _qick_sc {}
+if {2 + [llength $_qick_saxi] + [llength $_qick_fifos] > 16} {
+  if {[llength $_qick_saxi] > 16} { error "more than 16 QICK gen register ports: [llength $_qick_saxi]" }
+  set _qick_sc [create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:1.0 qick_smartconnect]
+  set_property -dict [list CONFIG.NUM_SI 1 CONFIG.NUM_MI [llength $_qick_saxi] CONFIG.NUM_CLKS 1 CONFIG.HAS_ARESETN 0] $_qick_sc
+  set _i 0
+  foreach _p $_qick_saxi {
+    connect_bd_intf_net [get_bd_intf_pins $_qick_sc/M[format %02d $_i]_AXI] $_p
+    incr _i
+  }
+  connect_bd_net [get_bd_pins $CLKIFC/hostClk] [get_bd_pins $_qick_sc/aclk]
+  set _qick_saxi [list [get_bd_intf_pins $_qick_sc/S00_AXI]]
 }
 set _qick_saxi [concat $_qick_saxi $_qick_fifos]
 set AXI_CONNECT [create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:1.0 smartconnect]
