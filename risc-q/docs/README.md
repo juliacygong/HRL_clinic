@@ -81,7 +81,9 @@ The multi-qubit SoC tying cores to converter-edge DSP over a narrow posted link.
 | [RiscvSoc](soc/RiscvSoc.md) | The hard per-core unit (registered-boundary floorplan target) |
 | [RiscqRfWithPulseTableFiber](soc/RiscqRfWithPulseTableFiber.md) | One qubit: core + RAM + control + RF tree over the link |
 | [Zcu216Top](soc/Zcu216Top.md) | ZCU216 board toplevel scaffolding |
+| **comm** — [Xcom](soc/Xcom.md) | The comm module: board-to-board link, its CPU register block, the accelerator socket |
 | [XcomBringup](soc/XcomBringup.md) | Board-to-board link (XCOM): what is proven, how to build it into a bitstream, how to test it |
+| [VivadoSynthesisNotes](soc/VivadoSynthesisNotes.md) | First real Vivado run of the XCOM build: resource, timing, per-submodule numbers |
 | [floorplan-harnesses](soc/floorplan-harnesses.md) | `RiscqFarmTop` / `RiscqCloneTop` floorplan-sweep tops |
 | [SOC_TIPS](soc/SOC_TIPS.md) | SoC / fabric / SpinalSim gotchas |
 | [vs QubiC datapath](soc/QUBIC_DATAPATH_COMPARISON.md) | Pulse→DAC datapath comparison vs QubiC |
@@ -96,6 +98,7 @@ The multi-qubit SoC tying cores to converter-edge DSP over a narrow posted link.
 | [RfLink](soc/RfLink.md) | The down-link payload, pipe, and demux |
 | [ReadoutResultLink](soc/ReadoutResultLink.md) | The readout result up-path |
 | **rf** — [PulseParamBuffer](soc/PulseParamBuffer.md) | DSP-side register file for one pulse generator |
+| [WaveWordBridge](soc/WaveWordBridge.md) | RfCmd writes → QICK's 168-bit wave word, released on time |
 | [RfChannels](soc/RfChannels.md) | `PulseDriveChannel` / `DemodChannel` converter-edge boxes |
 | [ControlMemMaps](soc/ControlMemMaps.md) | The per-core Time / Host control block |
 
