@@ -31,6 +31,17 @@
 #   RISCQ_CONFIG=software/configs/sim-2q.json ./build-riscvsoc-bd.sh # a different SocParams JSON
 #   RISCQ_SKIP_GEN=1   ./build-riscvsoc-bd.sh # reuse the RTL already in the build dir (skip mill)
 #   RISCQ_PROJ_NAME=foo ./build-riscvsoc-bd.sh # build into <repo>/build/foo (parallel designs)
+#   RISCQ_QICK=1 ./build-riscvsoc-bd.sh          # QICK gen_v6 variant (zcu216-qick-1q config, no floorplan)
+#
+# QICK variant (RISCQ_QICK=1): the RTL is generated with `qick` (PulseTableSoc.qickGen — each core's gate /
+# readout drive = WaveWordBridge -> axis_cdcsync_v1 -> sg_translator -> axis_signal_gen_v6), the QICK IP
+# sources come from <clinic>/firmware (RISCQ_QICK_FW), and the DAC tiles run at QICK's 9.58464 GS/s with
+# the gens on the 599.04 MHz DAC fabric clock. The config must give every gen its own DAC (default
+# software/configs/zcu216-qick-1q.json). The board's dac_clk must be 245.76 MHz (QICK's reference). The
+# 14q floorplan does not apply, so it is off unless RISCQ_PBLOCK_TCL is set.
+
+#   RISCQ_WITH_XCOM=1  ./build-riscvsoc-bd.sh # + QICK's xcom board link, in-fabric loopback (no pins)
+#   RISCQ_WITH_XCOM=1 RISCQ_XCOM_LOOPBACK=0 ./build-riscvsoc-bd.sh # ... with the link out to PMOD pins
 #
 # Env: RISCQ_VIVADO_BIN, RISCQ_CONFIG (default software/configs/zcu216-14q.json), RISCQ_SKIP_GEN,
 #   RISCQ_RUN_BITSTREAM (default 1 — bitstream + xsa; set 0 for impl-only),
@@ -38,20 +49,35 @@
 #   RISCQ_{ROW,PERROW,CONFINE}, RISCQ_BD_BASE, and RISCQ_PLACE_DIRECTIVE (default ExtraNetDelay_high —
 #   the placer directive). RISCQ_MREG_LOCK=1 freezes the carrierGen ComplexMul product DSPs against
 #   phys_opt MREG-stripping (specs/dsp-fmax.md). See README.md.
+#
+# XCOM (the board-to-board link) is OFF unless RISCQ_WITH_XCOM=1, so its presence in the flow leaves
+# the default build unchanged. With it on, the IP is instantiated BESIDE PulseTableSoc with its
+# AXI-Lite slave on the SmartConnect at RISCQ_XCOM_BASEADDR (default 0x90000000 — outside the SoC's
+# 0x80000000+0x10000000 window, so the existing pynq MMIO mapping is untouched). The RISC-V command
+# port is not wired yet; the link is driven entirely from the PS. RISCQ_XCOM_LOOPBACK=1 (default)
+# ties tx back to rx in fabric for a no-cable bring-up; =0 brings it out to PMOD0/PMOD1.
 # ============================================================================================
 set -e
 BD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"   # vivado-scripts/riscvsoc-bd
 REPO_DIR="$(cd "$BD_DIR/../.." && pwd)"                  # agentic-rv-dev (repo root)
 VIVADO_BIN="${RISCQ_VIVADO_BIN:-$(dirname "$(command -v vivado)")}"
-CONFIG="${RISCQ_CONFIG:-$REPO_DIR/software/configs/zcu216-14q.json}"
-PROJ="${RISCQ_PROJ_NAME:-riscvsoc-bd}"
+QICK="${RISCQ_QICK:-0}"
+if [ "$QICK" = "1" ]; then
+  CONFIG="${RISCQ_CONFIG:-$REPO_DIR/software/configs/zcu216-qick-1q.json}"
+  PROJ="${RISCQ_PROJ_NAME:-riscvsoc-bd-qick}"
+  GEN_ARGS="vivado qick"
+else
+  CONFIG="${RISCQ_CONFIG:-$REPO_DIR/software/configs/zcu216-14q.json}"
+  PROJ="${RISCQ_PROJ_NAME:-riscvsoc-bd}"
+  GEN_ARGS="vivado"
+fi
 BUILD="$REPO_DIR/build/$PROJ"
 mkdir -p "$BUILD"
 
 # 1) RTL — the BD (vivado=true) form — emitted INTO the project build dir from the SocParams JSON.
 if [ "${RISCQ_SKIP_GEN:-0}" != "1" ]; then
-  echo "[riscvsoc-bd] generating BD RTL (GenPulseTableSocJson $CONFIG, vivado=true) → $BUILD"
-  ( cd "$REPO_DIR" && mill runMain riscq.soc.GenPulseTableSocJson "$CONFIG" "$BUILD" vivado )
+  echo "[riscvsoc-bd] generating BD RTL (GenPulseTableSocJson $CONFIG, $GEN_ARGS) → $BUILD"
+  ( cd "$REPO_DIR" && mill runMain riscq.soc.GenPulseTableSocJson "$CONFIG" "$BUILD" $GEN_ARGS )
 else
   echo "[riscvsoc-bd] RISCQ_SKIP_GEN=1 — reusing RTL in $BUILD"
   [ -f "$BUILD/PulseTableSoc.v" ] || { echo "[riscvsoc-bd] no $BUILD/PulseTableSoc.v — run once without RISCQ_SKIP_GEN" >&2; exit 1; }
@@ -61,8 +87,13 @@ fi
 #    just enables the pre-place hook (any value); RISCQ_PBLOCK_TCL is the actual floorplan file.
 export RISCQ_PROJ_NAME="$PROJ"
 export RISCQ_BUILD_DIR="$BUILD"
-export RISCQ_PBLOCK=1
-export RISCQ_PBLOCK_TCL="$BD_DIR/pblocks-bd.tcl"
+export RISCQ_QICK="$QICK"
+if [ "$QICK" != "1" ]; then
+  export RISCQ_PBLOCK=1
+  export RISCQ_PBLOCK_TCL="$BD_DIR/pblocks-bd.tcl"
+elif [ -n "${RISCQ_PBLOCK_TCL:-}" ]; then
+  export RISCQ_PBLOCK=1                       # QICK variant: only an explicitly given floorplan
+fi
 export RISCQ_IP_RETIMING=1
 export RISCQ_PLACE_DIRECTIVE="${RISCQ_PLACE_DIRECTIVE:-ExtraNetDelay_high}"   # route stays AggressiveExplore (run.tcl)
 export RISCQ_RUN_IMPL=1
@@ -78,6 +109,9 @@ if [ -f "$BUILD/timing_impl.rpt" ]; then
   grep -m2 -E "WNS|TNS|Worst Negative|Total Negative" "$BUILD/timing_impl.rpt" | sed 's/^/[riscvsoc-bd]   /' || true
 else
   echo "[riscvsoc-bd] (no timing_impl.rpt — see $BUILD/vivado.log)"
+fi
+if [ "${RISCQ_WITH_XCOM:-0}" = "1" ]; then
+  echo "[riscvsoc-bd] xcom: INCLUDED (loopback=${RISCQ_XCOM_LOOPBACK:-1}, axi base=${RISCQ_XCOM_BASEADDR:-0x90000000})"
 fi
 [ -f "$BUILD/PulseTableSoc.bit" ] && echo "[riscvsoc-bd] bitstream: $BUILD/PulseTableSoc.bit"
 [ -f "$BUILD/PulseTableSoc.xsa" ] && echo "[riscvsoc-bd] hardware platform: $BUILD/PulseTableSoc.xsa"
