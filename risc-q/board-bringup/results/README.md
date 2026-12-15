@@ -27,7 +27,7 @@ repo). The phase-reset figures have no committed plot script.
 
 ## 10-run rerun on DAC 3_228 → ADC 2_226: `rerun_10run/`
 
-`plot_rerun.py` plots a rerun of the single-generator, phase-reset comparison (`riscq_vs_tprocv2_mean.png`) with
+`../rerun_10run/plot_rerun.py` plots a rerun of the single-generator, phase-reset comparison (`riscq_vs_tprocv2_mean.png`) with
 both designs on QICK gen 3 (`axis_signal_gen_v6`), averaging 10 runs or using 1 run. The `_rotated` versions rotate
 RISC-Q's IQ onto QICK's by one angle measured on the const pulse. It reads raw captures (`riscq_adc2.csv`,
 `qick_v6.csv`) that aren't committed.
@@ -37,11 +37,12 @@ RISC-Q's IQ onto QICK's by one angle measured on the const pulse. It reads raw c
 - `twogen_board_v6_*`: v6-vs-v6 runs on one cable (`run_v6.sh`).
 - `twogen_board_2loop_*`: both generators cabled, one run plays both (`run_2loop.sh`).
 - `twogen_board_riscq_vs_tprocv2.png`, `twogen_board_gen0_riscq_vs_tprocv2.png`: the earlier two-generator board
-  test (`twogen_board/`).
+  test (`../twogen_board/`).
 - `qick_vs_riscq_jitter_histogram.png`: run-to-run timing spread.
-- `twogen_board/`: the earlier two-generator board test. It has the compile scripts, the `mp2_ro` and `sw_ro`
-  programs, and the QICK runs (`qick_v6.py`, `qick_2sg_r1.py`). `cmp0.py`, `cmp2.py` and `an_q.py` are the
-  analysis scripts.
+- `twogen_board/qick_r1_meta.json`: metadata of the earlier two-generator board test. Its scripts are in
+  [`../twogen_board/`](../twogen_board/): compile scripts, the `mp2_ro` and `sw_ro` programs, the QICK runs
+  (`qick_v6.py`, `qick_2sg_r1.py`) and the analysis scripts (`cmp0.py`, `cmp2.py`, `an_q.py`), which read the
+  captures from the current directory.
 - `twogen_*` (no `board`): the same two-generator program in simulation.
 
 ## Slot tables: [`../slot_tables/README.md`](../slot_tables/README.md)

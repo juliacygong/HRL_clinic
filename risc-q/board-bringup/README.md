@@ -432,6 +432,8 @@ risc-q/board-bringup/
 │   └── MultiPulseProgram_*/     compiled programs (.s, .elf, _gen<N>.env; .bin is git-ignored):
 │                                gen0/gen1 (two gens), loopback{,_ro}, phrst{,_ro} (phase reset)
 ├── twogen_v6/               two-generator board comparison (README inside)
+├── twogen_board/            the earlier two-generator board test: compile, QICK-run and analysis scripts, programs
+├── rerun_10run/             plot script for the 10-run rerun (figures in results/rerun_10run/)
 ├── slot_tables/             slot tables: RTL notes, programs, board data, figures (README inside)
 ├── site_visit_demo/         site-visit demo notebooks (README inside)
 └── results/                 captures, QICK baselines and comparison figures (README inside); qick16/ = 16-gen build

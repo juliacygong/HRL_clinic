@@ -3,11 +3,11 @@ rerun on DAC 3_228 -> ADC 2_226 for both designs (QICK gen 3 = axis_signal_gen_v
 last week's: RISC-Q runs downconverted with plot_compare.downconvert and averaged; QICK's acquire_decimated
 average of 10 runs; both normalized to the const pulse. The time shift is measured (|IQ| cross-correlation)."""
 import sys; from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import json
 import numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from plot_compare import read_riscq, read_qick, downconvert
-R = Path(__file__).resolve().parent
+R = Path(__file__).resolve().parents[1] / 'results' / 'rerun_10run'   # captures in, figures out
 QF, NR, OUT = (sys.argv[1:4] + [None] * 3)[:3]
 ROT = 'rot' in sys.argv[4:]   # rotate RISC-Q's IQ by one angle (measured on the const pulse) onto QICK's
 QF, NR, OUT = QF or 'qick_v6.csv', int(NR or 10), OUT or 'riscq_vs_tprocv2_10run_rerun.png'

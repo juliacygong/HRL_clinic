@@ -3,7 +3,7 @@ tProc v2 run. Only differences: base class, and the trigger's pins/ddr4 (RISC-Q 
 Run with PYTHONPATH=<compiler checkout>/qick_lib:<compiler checkout>/risc-q/software and the riscv toolchain on PATH."""
 import json, os, pathlib, sys
 os.environ["QICK_RV_OUT"] = sys.argv[1]
-nb = json.load(open(pathlib.Path(__file__).resolve().parents[4] / "emulator/notebooks/00_intro_emu_2sg.ipynb"))
+nb = json.load(open(pathlib.Path(__file__).resolve().parents[3] / "emulator/notebooks/00_intro_emu_2sg.ipynb"))
 cell = next(''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code' and 'class MultiPulseProgram' in ''.join(c['source']))
 cell = cell.replace(", pins=[0], t=cfg['trig_time'], ddr4=True", ", t=cfg['trig_time']")
 import qick.riscv_toolchain as _tc; _tc.CACHE = pathlib.Path(sys.argv[1]) / "cache"; _tc.CACHE.mkdir(parents=True, exist_ok=True)
