@@ -64,7 +64,7 @@ set PRJ         [regsub -all {[^A-Za-z0-9_]} $PROJ_NAME _]
 # the reason a known-good bitstream stops working. See docs/soc/XcomBringup.md.
 #   RISCQ_WITH_XCOM=1      instantiate QICK's xcom beside the SoC, AXI-Lite on the SmartConnect
 #   RISCQ_XCOM_LOOPBACK=1  (default) tie the link's tx back to its rx IN FABRIC — no pins, no cable
-#   RISCQ_XCOM_LOOPBACK=0  bring the link out to PMOD pins (constraints-xcom-zcu216.xdc)
+#   RISCQ_XCOM_LOOPBACK=0  bring the link out to PMOD pins (constraints-xcom-pins-zcu216.xdc)
 #   RISCQ_XCOM_NCH         receive channels; 1 = point-to-point or loopback
 set WITH_XCOM     0
 set XCOM_LOOPBACK 1

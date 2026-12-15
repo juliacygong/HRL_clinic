@@ -13,8 +13,10 @@ from session `f265f2e7` are tagged:
 
 Everything else is the old plan unchanged.
 
-Status: **plan only. Nothing implemented yet.** The `verification/timing/` directory
-is local only (not committed or pushed).
+Status (updated 2026-12-15): **implemented.** The QICK reference and the native RISC-Q comparison were
+run and committed on 2026-10-02: see `timing_contract.txt`, `tables/`, `figures/` and
+`riscq_vs_qick_report.txt`. The raw run dumps aren't committed; regenerate them with
+`run_timing_suite.sh` and `run_riscq_suite.sh`. The plan below is kept as it was written.
 
 Decisions (confirmed):
 - Monitors are **always on**.

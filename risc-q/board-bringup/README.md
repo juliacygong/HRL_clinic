@@ -8,6 +8,19 @@ Status (2026-10-23): built, flashed, and `MultiPulseProgram` (tprocv2 `00_intro`
 in DAC→ADC loopback. Every pulse inside the capture window matches the QICK baseline in time, width, shape,
 relative amplitude and relative phase. See [Results](#7-results) and [Known issues](#8-known-issues--findings).
 
+Later work, each with its own README:
+
+| Folder | What | Status |
+|---|---|---|
+| [`twogen_v6/`](twogen_v6/README.md) | Two generators, both designs on `axis_signal_gen_v6`, two-cable comparison and run-to-run jitter against tProc v2 | measured (Nov 2026) |
+| [`slot_tables/`](slot_tables/README.md) | 32 pulse slots per gen, per-slot tables, one-store fire, late/drop flags; 1 µs head start, faster than tProc v2 | measured (Nov 2026) |
+| [`results/`](results/README.md) | Every board capture and figure, including phase reset and the 10-run rerun | measured |
+| [`results/qick16/`](results/qick16/README.md) | 16 signal generators on one RISC-Q core | simulation passes, timing not closed, not on the board (Dec 2026) |
+| [`site_visit_demo/`](site_visit_demo/README.md) | Site-visit notebooks: pulse train and multi-pulse demos | ready to run |
+
+The design configs and build commands are listed in
+[`vivado-scripts/riscvsoc-bd/README.md`](../vivado-scripts/riscvsoc-bd/README.md#qick-designs-riscq_qick1).
+
 ---
 
 ## Contents
@@ -141,13 +154,11 @@ Do not press Run Synthesis/Implementation/Generate Bitstream in that GUI while a
 
 ### Branch note
 
-The plain `waveword-bridge` tip of 2026-10-23 morning did not build on Vivado 2024.1. The working flow needs the
-three commits from `claude-newdesign` / `claude-newdesign-timing` that are now merged into `waveword-bridge`:
-`b0a6348d` (QICK riscvsoc-bd flow on 2024.1), `e77f1a69` (QICK gens at the 500 MHz dsp rate, `nsamp = dur`) and
-`5d3464d1` (max-delay clock-crossing constraints). The controller RTL (core, `WaveWordBridge.scala`,
-`PulseParamBuffer.scala`) is identical to the original `waveword-bridge`; the differences are the gen clock
-(599.04 → 500 MHz, `RISCQ_GEN_FREQ=599040000` restores it) and the `dur → nsamp` path. Amy's QICK IP changes
-(`EMULATOR` parameter, renamed DDS `.xci`) are synthesis-neutral at the default `EMULATOR = 0`.
+All of this work is merged on `finalfall2026`. The working flow needed three Vivado 2024.1 fixes, which are
+included: `b0a6348d` (QICK riscvsoc-bd flow on 2024.1), `e77f1a69` (QICK gens at the 500 MHz dsp rate,
+`nsamp = dur`) and `5d3464d1` (max-delay clock-crossing constraints). `RISCQ_GEN_FREQ=599040000` restores QICK's
+599.04 MHz gen clock. Amy's QICK IP changes (`EMULATOR` parameter, renamed DDS `.xci`) don't change synthesis at
+the default `EMULATOR = 0`.
 
 ---
 
@@ -408,15 +419,26 @@ risc-q/board-bringup/
 ├── bringup.py               on-board bring-up: clocks, flash, RFDC, envelopes, core load/run, capture
 ├── deploy.sh                desktop → board copy (BUILD=, BIT=, REMOTE_DIR=, BOARD_HOST=); `./deploy.sh run …`
 ├── LMK04828_500.0.txt       500 MHz CLK104 LMK04828 register file (TICS format, board write order)
-├── gen_lmk500.py            how that file was derived (runs on the board against the stock 245.76 file)
+├── LMK04828_qickclk_{307.2,491.52}.txt  clock files for the QICK-clock builds (…-qickclk, …-qickclk491)
+├── gen_lmk500.py, gen_lmk_qickclk.py    how those files were derived
 ├── qick_baseline.py         headless run of the board's QICK loopback notebook → qick_baseline.csv
 ├── plot_compare.py          RISC-Q capture vs QICK baseline: DDC, coherent average, alignment, plot + CSV
+├── csv2vcd.py               loopback captures → one VCD (real-valued signals) for GTKWave
+├── check_multigen_sim.py    checks a QickMultiGenSim run of the many-gen build (timing, carrier, envelope per gen)
+├── plot_multigen_sim.py     plots that run
 ├── programs/
 │   ├── compile_mpp.py           compile MultiPulseProgram from the compiler team's notebook (overrides)
 │   ├── patch_readout_len.py     add the missing readout-window length and reassemble
-│   └── MultiPulseProgram_*/     compiled programs (.s, .elf, _gen<N>.env; .bin is git-ignored)
-└── results/                 2026-10-23 captures, QICK baseline and comparison plots
+│   ├── multigen.py              test program for the many-gen build: one flat-top per gen
+│   └── MultiPulseProgram_*/     compiled programs (.s, .elf, _gen<N>.env; .bin is git-ignored):
+│                                gen0/gen1 (two gens), loopback{,_ro}, phrst{,_ro} (phase reset)
+├── twogen_v6/               two-generator board comparison (README inside)
+├── slot_tables/             slot tables: RTL notes, programs, board data, figures (README inside)
+├── site_visit_demo/         site-visit demo notebooks (README inside)
+└── results/                 captures, QICK baselines and comparison figures (README inside); qick16/ = 16-gen build
 ```
+
+Raw board captures (CSV) aren't committed. The scripts above regenerate them on the board.
 
 Board side: `~xilinx/riscq-bringup/` (smoke-test build) and `~xilinx/riscq-bringup-lb/` (loopback build, with
 `results/`). Build products: `risc-q/build/riscvsoc-bd-qick{,-lb}/` (git-ignored).

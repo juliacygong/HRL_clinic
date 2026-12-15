@@ -125,7 +125,7 @@ still running when this was written.
 ## Rerun
 
 ```bash
-C=~/HRL_clinic_16gen; B=$C/risc-q/board-bringup; G=0,1,$(seq -s, 3 16)
+C=~/HRL_clinic; B=$C/risc-q/board-bringup; G=0,1,$(seq -s, 3 16)
 export PATH=$HOME/.local/opt/riscv-llvm/riscv/bin:$PATH PYTHONPATH=$C/qick_lib:$C/risc-q/software
 ~/.local/opt/qickrv-venv/bin/python $B/programs/multigen.py $C/risc-q/software/configs/zcu216-qick-16g.json \
     /tmp/all16 --gens $G --sigma0 0.01 --sigma-step 0.003     # 5-gen run: default --gens, sigmas
