@@ -71,9 +71,13 @@ case class RiscqRfWithPulseTableFiber(
     qickGen: Option[QickGenParams] = None,
     // QICK gen clock domain (DAC fabric clock, QickGenParams.genFreqHz): each QICK channel crosses into it
     // through axis_cdcsync_v1. Required when `qickGen` is set.
-    genCd: ClockDomain = null
+    genCd: ClockDomain = null,
+    // QICK drive channels per core (qickGen only): 2 = gate + readout drive; more adds drive channels after
+    // the demod window (see rfAddrWidth), each its own WaveWordBridge → gen_v6 on its own DAC.
+    qickGenNum: Int = 2
 ) extends Area {
   require(qickGen.isEmpty || genCd != null, "qickGen needs genCd (the gen's DAC fabric clock domain)")
+  require(qickGenNum >= 2 && (qickGen.nonEmpty || qickGenNum == 2), "qickGenNum (>= 2) needs qickGen")
   val w        = dataWidth
   // envelope read-port address width = the envelope RAM's own address width (log2Up(envDepth)). Derived,
   // not a knob: the pulse-table `env` field, the channel `memPort` address, and the RAM address port all
@@ -85,7 +89,12 @@ case class RiscqRfWithPulseTableFiber(
   // sub-window 0x30000 is unmapped/reserved (the carrier-triggered decoder needs no CPU register), so
   // every existing channel address is unchanged and rfAddrWidth stays 18. With `qickGen` the gate and
   // readout-drive windows hold the WaveWordBridge register map instead of the PulseDriveChannel one.
-  val rfAddrWidth = 18
+  // RF channel k sits at k × 0x10000 (0 gate, 1 readout drive, 2 demod); with qickGenNum > 2 the extra QICK
+  // drive channels take channels 3 .. qickGenNum, and the window grows to cover them (21 bits at 16 gens).
+  val rfChannels  = if (qickGenNum > 2) qickGenNum + 1 else 4
+  val rfAddrWidth = log2Up(rfChannels) + 16
+  /** RF channel index of QICK drive channel j: the demod keeps channel 2, so drive 2 is channel 3. */
+  def qickRfChannel(j: Int): Int = if (j < 2) j else j + 1
 
   // ════════════════════════ the timing-critical core unit (hard Component) ═════════════════════════
   val riscvSoc = RiscvSoc(
@@ -190,8 +199,10 @@ case class RiscqRfWithPulseTableFiber(
       ch.io.time := time
       ch
     }
-    val qickGate = qickGen.map(mkQickChannel(_, gatePulseNum, 0x0)).orNull
-    val qickRo   = qickGen.map(mkQickChannel(_, gatePulseNum, 0x10000)).orNull
+    val qickChannels = qickGen.toList.flatMap(p =>
+      List.tabulate(qickGenNum)(j => mkQickChannel(p, gatePulseNum, BigInt(qickRfChannel(j)) << 16)))
+    val qickGate = if (qickGen.isEmpty) null else qickChannels(0)
+    val qickRo   = if (qickGen.isEmpty) null else qickChannels(1)
 
     // demod carrier: a scheduled, envelope-shaped complex pulse (a PulseDriveChannel pointed at the
     // decoder). Its posted RF sub-window carries the same fire/freq/table/startTime map as a drive
@@ -239,13 +250,14 @@ case class RiscqRfWithPulseTableFiber(
   val decoderRd      = posted.decoder
   // gate buffer's per-buffer startTime (sims observe it); null with qickGen (the bridge holds its own)
   val startTime      = if (qickGen.isEmpty) posted.gateChannel.startTime else null
-  // host-side gen_v6 ports (AXI-Lite regs + envelope stream), gate then readout; empty without qickGen
-  val qickHost       = if (qickGen.isEmpty) Nil else List(posted.qickGate.io.host, posted.qickRo.io.host)
-  // gen_v6 m_axis sample streams (genCd), gate then readout; empty without qickGen
-  val qickSamples    = if (qickGen.isEmpty) Nil else List(posted.qickGate.io.samples, posted.qickRo.io.samples)
-  // bridge sticky status (bit 0 dropOut, 1 dropSched, 2 late) and its clear, gate then readout; empty without qickGen
-  val qickStatus     = if (qickGen.isEmpty) Nil else List(posted.qickGate.io.status, posted.qickRo.io.status)
-  val qickClear      = if (qickGen.isEmpty) Nil else List(posted.qickGate.io.clear, posted.qickRo.io.clear)
+  // host-side gen_v6 ports (AXI-Lite regs + envelope stream), in drive order (gate, readout, then RF channels
+  // 3 ..); empty without qickGen
+  val qickHost       = posted.qickChannels.map(_.io.host)
+  // gen_v6 m_axis sample streams (genCd), in drive order; empty without qickGen
+  val qickSamples    = posted.qickChannels.map(_.io.samples)
+  // bridge sticky status (bit 0 dropOut, 1 dropSched, 2 late) and its clear, in drive order; empty without qickGen
+  val qickStatus     = posted.qickChannels.map(_.io.status)
+  val qickClear      = posted.qickChannels.map(_.io.clear)
 
   // ── envelope-memory read ports (reconstruct the full `lanes`-lane batch from the interpolated line) ──
   def expandEnv(data: Bits, interp: Int, lanes: Int): Bits =
@@ -274,10 +286,12 @@ case class RiscqRfWithPulseTableFiber(
   }
   wireEnv(demodMemFiber.rams(0),   demodMemPort,   demodInterp,   adcBatch)
 
-  // ── DAC (real lane only) + ADC ──
-  val dac = List.fill(2)(ComplexBatch(batchSize, w))
+  // ── DAC (real lane only) + ADC ── one per drive channel; QICK channels' samples leave on qickSamples, so
+  // theirs (and every channel past the first two) carry zero here
+  val dac = List.fill(qickGenNum)(ComplexBatch(batchSize, w))
   dac(0) := gatePulse.payload
   dac(1) := readoutPulse.payload
+  for (d <- dac.drop(2); s <- d) { s.re := 0; s.im := 0 }
   val adc = ComplexBatch(adcBatch, w)
   decoderRd.io.adc := adc
 }

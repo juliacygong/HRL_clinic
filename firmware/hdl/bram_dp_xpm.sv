@@ -2,7 +2,8 @@
 module bram_dp_xpm #(
    integer OUT_REG_ENA = 0,   // set to 1 for output reg
    integer N   = 16,          // Memory address size.
-   integer B   = 16           // Data width.
+   integer B   = 16,          // Data width.
+   parameter MEMORY_PRIMITIVE = "auto"   // XPM: auto, block, distributed, ultra
 ) ( 
    input wire              clka,
    input wire              clkb,
@@ -422,7 +423,7 @@ module bram_dp_xpm #(
       .MEMORY_INIT_FILE                ("none"),               // String
       .MEMORY_INIT_PARAM               ("0"),                  // String
       .MEMORY_OPTIMIZATION             ("true"),               // String
-      .MEMORY_PRIMITIVE                ("auto"),               // String
+      .MEMORY_PRIMITIVE                (MEMORY_PRIMITIVE),     // String
       .MEMORY_SIZE                     (B*2**N),               // DECIMAL
       .MESSAGE_CONTROL                 (0),                    // DECIMAL
       .RAM_DECOMP                      ("auto"),               // String

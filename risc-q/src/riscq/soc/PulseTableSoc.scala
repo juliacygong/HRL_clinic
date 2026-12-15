@@ -12,6 +12,7 @@ import riscq.dsp.{AdderTree, ComplexBatch}
 import riscq.riscv.RiscqParam
 import riscq.misc.{Axi4StreamVivadoHelper, AxiLite4VivadoHelper, VivadoClkHelper}
 import riscq.soc.qick.{QickGenHost, QickGenParams}
+import spinal.lib.bus.amba4.axilite.AxiLite4
 import riscq.soc.fabric.{BramFiber, MemMapDriverFiber}
 import scala.collection.mutable.LinkedHashMap
 import scala.collection.mutable
@@ -94,6 +95,14 @@ case class PulseTableSoc(
     // QICK IP). Each gen adds host-side ports `qickGen{c}_{gate,ro}_{s_axi,s0_axis}` (hostClk) for its
     // envelope table. None ⇒ native channels and no extra ports (RTL unchanged).
     qickGen: Option[QickGenParams] = None,
+    // QICK drive channels per core (RiscqRfWithPulseTableFiber.qickGenNum): 2 = gate + readout drive. More
+    // become RF channels 3 .. qickGenNum, named `qickGen{c}_ch{k}` (k = the RF channel = the compiler's gen
+    // channel), each on the DAC its `dacMap` entry (c, j) gives, j = the drive index 0 .. qickGenNum - 1.
+    qickGenNum: Int = 2,
+    // One envelope stream for every gen (`qickEnv_s0_axis`, block design: one FIFO) instead of one per gen.
+    // A gen only takes envelope words while its WE register is set (gen_v6 data_writer holds tready low
+    // otherwise), so the stream goes to all of them and the host sets WE on one gen at a time.
+    qickSharedEnv: Boolean = false,
 ) extends Zcu216Top(dacNum = dacNum, adcNum = adcNum, dacBatch = 16, adcBatch = adcBatch, dataWidth = 16,
     vivado = vivado, dspFreqHz = dspFreqHz.toLong) {
   require(isPow2(adcBatch) && adcBatch >= 4 && adcBatch <= 8, s"adcBatch must be 4 or 8, got $adcBatch")
@@ -200,7 +209,7 @@ case class PulseTableSoc(
         time = coreTimes(i), batchSize = N, dataWidth = w, adcBatch = adcBatch, readoutMaxWinLog2 = readoutMaxWinLog2,
         envDepth = envDepth, readoutInterp = readoutInterp, gateInterp = gateInterp, demodInterp = demodInterp,
         linkPipe = linkPipe, withTestTap = withTest, memDepth = memDepth, gatePulseNum = gatePulseNum,
-        queueDepth = queueDepth, qickGen = qickGen, genCd = genCd))
+        queueDepth = queueDepth, qickGen = qickGen, genCd = genCd, qickGenNum = qickGenNum))
 
     // floorplan: keep each core's RiscvSoc a hard synth boundary so opt can't merge logic across the
     // identical cores into a MUXF7/F8 macro that straddles two per-core pblocks. The shared host AXI fans
@@ -310,23 +319,45 @@ case class PulseTableSoc(
     }
   }
 
-  // ── QICK gen_v6 host ports (hostClk): per core, gate then readout ──
-  val qickHostPorts = for ((core, c) <- riscqArea.riscqCores.zipWithIndex;
-                           (gen, name) <- core.qickHost.zip(List("gate", "ro"))) yield {
-    val port = slave port QickGenHost()
-    port.setName(s"qickGen${c}_$name")
-    port <> gen
-    if (vivado) {
-      AxiLite4VivadoHelper.addInference(port.s_axi, s"QICKGEN${c}_${name.toUpperCase}_S_AXI")
-      Axi4StreamVivadoHelper.addStreamInference(port.s0_axis, s"QICKGEN${c}_${name.toUpperCase}_S0_AXIS")
+  // ── QICK gen_v6 host ports (hostClk): per core, in drive order — gate, readout, then RF channels 3 .. ──
+  def qickGenName(j: Int): String = j match { case 0 => "gate"; case 1 => "ro"; case _ => s"ch${j + 1}" }
+  val qickHostPorts = if (qickSharedEnv) Nil else
+    for ((core, c) <- riscqArea.riscqCores.zipWithIndex; (gen, j) <- core.qickHost.zipWithIndex) yield {
+      val name = qickGenName(j)
+      val port = slave port QickGenHost()
+      port.setName(s"qickGen${c}_$name")
+      port <> gen
+      if (vivado) {
+        AxiLite4VivadoHelper.addInference(port.s_axi, s"QICKGEN${c}_${name.toUpperCase}_S_AXI")
+        Axi4StreamVivadoHelper.addStreamInference(port.s0_axis, s"QICKGEN${c}_${name.toUpperCase}_S0_AXIS")
+      }
+      port
     }
-    port
+  // qickSharedEnv: each gen keeps only its AXI-Lite registers; the envelope stream is the one qickEnv_s0_axis
+  val qickRegPorts = if (!qickSharedEnv) Nil else
+    for ((core, c) <- riscqArea.riscqCores.zipWithIndex; (gen, j) <- core.qickHost.zipWithIndex) yield {
+      val name = qickGenName(j)
+      val axi  = slave port AxiLite4(gen.s_axi.config)
+      axi.setName(s"qickGen${c}_${name}_s_axi")
+      axi <> gen.s_axi
+      if (vivado) AxiLite4VivadoHelper.addInference(axi, s"QICKGEN${c}_${name.toUpperCase}_S_AXI")
+      axi
+    }
+  // shared envelope stream: registered once, then broadcast; only the gen with WE set raises ready
+  val qickEnvPort = (qickSharedEnv && qickGen.nonEmpty) generate new Area {
+    val port = slave port Stream(Bits(32 bits))
+    port.setName("qickEnv_s0_axis")
+    if (vivado) Axi4StreamVivadoHelper.addStreamInference(port, "QICKENV_S0_AXIS")
+    val staged = hostCd(port.m2sPipe().s2mPipe())
+    val gens   = riscqArea.riscqCores.flatMap(_.qickHost).map(_.s0_axis)
+    for (g <- gens) { g.valid := staged.valid; g.payload := staged.payload }
+    staged.ready := hostCd(gens.map(_.ready).reduceBalancedTree(_ | _))
   }
 
   // ── QICK gen_v6 sample streams (genClk): each gen's m_axis (16 × 16-bit samples per genClk cycle) on a
   // port named for the physical DAC `dacMap` assigns it (gate = channel 0, readout = channel 1), so the
   // block design wires `QICKDAC{d}_AXIS` straight to RFDC DAC d. A gen owns its DAC: gens are not summed. ──
-  val qickDacIds = for (c <- riscqArea.riscqCores.indices; ch <- 0 until 2 if qickGen.nonEmpty) yield dacMap((c, ch))
+  val qickDacIds = for (c <- riscqArea.riscqCores.indices; ch <- 0 until qickGenNum if qickGen.nonEmpty) yield dacMap((c, ch))
   require(qickDacIds.distinct.size == qickDacIds.size,
     s"qickGen needs a distinct DAC per gen (gens are not summed), got DACs $qickDacIds")
   val qickSamplePorts = for ((core, c) <- riscqArea.riscqCores.zipWithIndex;
@@ -351,28 +382,35 @@ case class PulseTableSoc(
   val timeOffset = Reg(UInt(64 bit)) init 0
   riscqArea.timeOffset := dspCd(BufferCC(timeOffset))
 
-  // QICK bridge status: 3 sticky bits per gen (0 dropOut, 1 dropSched, 2 late), gate then readout per core, so
-  // core c's gate flags sit at bits 6c..6c+2 and its readout flags at 6c+3..6c+5 (the first 5 cores fit). The host
-  // reads them at 0x48 and clears them with a level mask at 0x4C (write the bits, then write 0). Slow sticky
-  // levels, so a plain synchronizer per bit is enough in each direction.
-  val qickStatusBits = riscqArea.riscqCores.flatMap(_.qickStatus).take(10)
-  val qickStatusHost = Bits(32 bits)
-  val qickClearHost  = Reg(Bits(32 bits)) init 0
-  qickStatusHost := 0
-  if (qickStatusBits.nonEmpty) {
-    val cat = Cat(qickStatusBits)   // Cat: first element at the LSB
-    qickStatusHost(0, cat.getWidth bits) := BufferCC(cat, init = B(0, cat.getWidth bits))
-    val clearDsp = dspCd(BufferCC(qickClearHost, init = B(0, 32 bits)))
-    for ((clr, i) <- riscqArea.riscqCores.flatMap(_.qickClear).take(10).zipWithIndex) clr := clearDsp(3 * i, 3 bits)
+  // QICK bridge status: 3 sticky bits per gen (0 dropOut, 1 dropSched, 2 late), gens in core then drive order, 10
+  // gens per word: gen g's flags sit at bits 3(g % 10) .. +2 of status word g / 10. Word 0 (gate then readout per
+  // core, so the first 5 two-gen cores) is read at 0x48 and cleared with a level mask at 0x4C (write the bits, then
+  // write 0); word 1 (gens 10 .. 19, e.g. a 16-gen core's RF channels 11 .. 16) at 0x50 / 0x54. Slow sticky levels,
+  // so a plain synchronizer per bit is enough in each direction.
+  val qickStatusAll  = riscqArea.riscqCores.flatMap(_.qickStatus)
+  val qickClearAll   = riscqArea.riscqCores.flatMap(_.qickClear)
+  require(qickStatusAll.size <= 20, s"host status words hold 20 QICK gens, got ${qickStatusAll.size}")
+  val qickStatusHost = List.fill(2)(Bits(32 bits))
+  val qickClearHost  = List.fill(2)(Reg(Bits(32 bits)) init 0)
+  for (k <- 0 until 2) {
+    val bits = qickStatusAll.slice(10 * k, 10 * k + 10)
+    qickStatusHost(k) := 0
+    if (bits.nonEmpty) {
+      val cat = Cat(bits)   // Cat: first element at the LSB
+      qickStatusHost(k)(0, cat.getWidth bits) := BufferCC(cat, init = B(0, cat.getWidth bits))
+      val clearDsp = dspCd(BufferCC(qickClearHost(k), init = B(0, 32 bits)))
+      for ((clr, i) <- qickClearAll.slice(10 * k, 10 * k + 10).zipWithIndex) clr := clearDsp(3 * i, 3 bits)
+    }
   }
-  for (clr <- riscqArea.riscqCores.flatMap(_.qickClear).drop(10)) clr := 0
 
   val hostCtrlDriver = MemMapDriverFiber(addressWidth = 10, dataWidth = 32, driveProc = { factory =>
     factory.drive(riscqResetHostCd, 0)
     factory.write(timeOffset(0, 32 bits), 64)
     factory.write(timeOffset(32, 32 bits), 68)
-    factory.read(qickStatusHost, 0x48)
-    factory.write(qickClearHost, 0x4C)
+    factory.read(qickStatusHost(0), 0x48)
+    factory.write(qickClearHost(0), 0x4C)
+    factory.read(qickStatusHost(1), 0x50)
+    factory.write(qickClearHost(1), 0x54)
   })
   hostCtrlDriver.up.setUpConnection(a = StreamPipe.FULL, d = StreamPipe.FULL)
   hostCtrlDriver.up at SizeMapping(map.hostCtrlBase, map.regionSize) of hostBus
