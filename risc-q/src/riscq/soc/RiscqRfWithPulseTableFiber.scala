@@ -74,7 +74,8 @@ case class RiscqRfWithPulseTableFiber(
     genCd: ClockDomain = null,
     // QICK drive channels per core (qickGen only): 2 = gate + readout drive; more adds drive channels after
     // the demod window (see rfAddrWidth), each its own WaveWordBridge → gen_v6 on its own DAC.
-    qickGenNum: Int = 2
+    qickGenNum: Int = 2,
+    dcache: Option[riscq.soc.fabric.DataCacheParam] = None
 ) extends Area {
   require(qickGen.isEmpty || genCd != null, "qickGen needs genCd (the gen's DAC fabric clock domain)")
   require(qickGenNum >= 2 && (qickGen.nonEmpty || qickGenNum == 2), "qickGenNum (>= 2) needs qickGen")
@@ -103,7 +104,7 @@ case class RiscqRfWithPulseTableFiber(
     memOutReg = memOutReg, rfAddrWidth = rfAddrWidth, withTestTap = withTestTap,
     // CPU data RAM on the shim's direct port: off for now (the compiler's register promotion leaves the hot
     // loops without RAM loads, so it buys little, and it is the most timing-critical path)
-    ramDirect = false)
+    ramDirect = false, dcache = dcache)
   riscvSoc.time     := time
 
   // re-expose the host program/data image-load entry as a fabric node (the toplevel connects host
