@@ -33,6 +33,31 @@ address map follows the RF register layout the control software writes (see `Pul
 - `table[i]` at `(i+1)*0x10` — `+0` phase, `+4` amp, `+8` env (envelope base address), `+12` dur.
 - `startTime`@0x4100 — **this buffer's own** `startTime` register (an explicit write is absolute;
   auto-advanced by each fire — below).
+- `fireAt(i)`@`fireAtAddr + 4i` (optional) — one write sets `startTime` to the data **and** fires entry `i`.
+  Counts as an explicit `startTime` write.
+- `fireSlot(i)`@`fireSlotAddr + 4i` (optional) — fires entry `i` (data ignored), like `fire` with the index in
+  the address.
+
+Both windows are off by default (`fireAtAddr = fireSlotAddr = 0`). Each must sit past `startTime`, aligned to
+`4 × pulseNum`.
+
+### Slot tables on the QICK channels
+
+The QICK drive channels (`RiscqRfWithPulseTableFiber.mkQickChannel`, `qick/QickGen.scala`) turn this into the
+slot-table interface the compiler uses. With `gate_pulse_num` 32 (`zcu216-qick-1q-2loop-s32.json`):
+
+| Address | Register |
+|---|---|
+| `0x4400 + 4i` | `fireAt(i)`: start time + fire slot `i` (one store per pulse) |
+| `0x4480 + 4i` | `fireSlot(i)`: fire slot `i` at the auto-advanced start time |
+| `0x4200 + 4i` | `slotConf(i)`: per-slot QICK conf (`QickGen`) |
+| `0x4300 + 4i` | `slotFreq(i)`: per-slot frequency (`QickGen`) |
+| `0x4` / `0x4104` | shared `freq` / `conf`: writing them still works and sets the default for every slot |
+
+The WaveWordBridge behind each channel keeps sticky **dropOut / dropSched / late** flags (3 per gen). The host
+reads them at `HOST_QICK_STATUS` `0x48` (gens 0–9) and `0x50` (gens 10–19), and clears them through `0x4C` /
+`0x54` (`software/riscq/map.py`, `PulseTableSoc.scala`). Results:
+[`board-bringup/slot_tables/`](../../board-bringup/slot_tables/README.md).
 
 Both `dcOffset` and `phaseOffset` are plain registers here — the buffer only holds them and re-exports them
 on `io`; the actual bias/rotation is applied in `PulseDriveChannel` (`dcOffset` in one `RegNext` on the real

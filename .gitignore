@@ -71,3 +71,24 @@ Temporary Items
 
 !/.gitignore
 !/README.md
+
+# SpinalSim / Verilator wave dumps (regenerable; RISCQ_WAVES=1 produces them)
+*.vcd
+
+# mill build-tool state
+out/
+
+# Raw data is not kept in the repo (figures, summaries and the scripts that make them are).
+# Timing-suite run dumps: regenerate with verification/timing/run_timing_suite.sh / run_riscq_suite.sh
+verification/timing/runs/**/*.csv
+verification/timing/runs/**/*.vcd
+verification/timing/runs/**/*.jsonl
+verification/timing/runs500/**/*.csv
+verification/timing/runs500/**/*.jsonl
+verification/timing/riscq_runs/**/*.csv
+# Raw board captures
+risc-q/board-bringup/twogen_v6/data*/**/*.csv
+risc-q/board-bringup/twogen_v6/data*/**/*.npy
+risc-q/board-bringup/results/**/*.csv
+risc-q/board-bringup/results/**/*.vcd
+verification/timing/runs/**/*.prev

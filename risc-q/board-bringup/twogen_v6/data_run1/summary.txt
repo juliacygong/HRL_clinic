@@ -1,0 +1,11 @@
+Generator 0 pulses, 100 MHz: const level RISC-Q 1698.8, QICK 217.9, ratio 7.80
+  flat-top     delay RISC-Q  134.52 ns  QICK  417.00 ns  difference  282.48 ns  width  147.4 /  143.4 ns
+  Gaussian     delay RISC-Q  134.57 ns  QICK  417.93 ns  difference  283.37 ns  width   48.2 /   46.8 ns
+  const        delay RISC-Q  135.11 ns  QICK  417.83 ns  difference  282.72 ns  width  200.0 /  199.8 ns
+  flat-top 90  delay RISC-Q  134.68 ns  QICK  417.60 ns  difference  282.92 ns  width  147.1 /  145.1 ns
+  Gaussian 2   delay RISC-Q  134.62 ns  QICK  416.75 ns  difference  282.13 ns  width   48.3 /   44.6 ns
+  shaped minus const delay: RISC-Q -0.51 ns, QICK -0.51 ns
+Generator 1 pulses, 200 MHz: const level RISC-Q 1666.7, QICK 213.9, ratio 7.79
+  const        delay RISC-Q  134.47 ns  QICK  417.42 ns  difference  282.96 ns  width  500.0 /  500.5 ns
+  Gaussian     delay RISC-Q  134.82 ns  QICK  417.39 ns  difference  282.57 ns  width   47.1 /   47.1 ns
+  shaped minus const delay: RISC-Q +0.35 ns, QICK -0.03 ns

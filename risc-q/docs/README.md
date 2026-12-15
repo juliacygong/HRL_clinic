@@ -2,13 +2,17 @@
 
 Module reference for **riscq** — an analog signal-processing SoC in SpinalHDL: one or more RISC-V
 control processors driving hardware that generates and decodes analog signals, on a Xilinx UltraScale+
-RFSoC (`xczu49dr`, ZCU216). For the project overview and working conventions, start with the top-level
-[`CLAUDE.md`](../CLAUDE.md).
+RFSoC (`xczu49dr`, ZCU216). For the project overview, start with the clinic repo's top-level
+[`README.md`](../../README.md).
 
 Each page below documents one module/component/plugin — what it is for, where it fits, the design
 rationale and contracts, the interface, how to build/simulate it, and how it is verified. Read the
 **area overviews** first (linked at the top of each section); they explain the architecture the
 individual modules plug into.
+
+**Getting started:** [TESTING.md](TESTING.md) (how to run the simulations and tests) ·
+[WSL2 setup](misc/wsl2-setup.md) · [macOS setup](misc/macos-setup.md) · the QICK build flow and design configs
+in [`vivado-scripts/riscvsoc-bd/README.md`](../vivado-scripts/riscvsoc-bd/README.md).
 
 ---
 
@@ -38,6 +42,7 @@ The single-issue, in-order, pipelined RV32I core (optional Zmmul multiply-only e
 | [CsrPlugin](riscv/CsrPlugin.md) | Minimal machine-mode Zicsr + trap layer |
 | [RiscqProbe](riscv/RiscqProbe.md) | Sim verification harness (RVLS lock-step + Konata) |
 | [vs RISC-Q](riscv/RISC-Q-COMPARISON.md) | Architecture comparison against the RISC-Q reference core |
+| [Vivado import](riscv/RiscqVivadoImport.md) | Generate standalone core Verilog and open it in Vivado |
 
 ## DSP signal modules — `riscq.dsp`, `riscq.dsp.pulse`
 
@@ -81,6 +86,9 @@ The multi-qubit SoC tying cores to converter-edge DSP over a narrow posted link.
 | [RiscvSoc](soc/RiscvSoc.md) | The hard per-core unit (registered-boundary floorplan target) |
 | [RiscqRfWithPulseTableFiber](soc/RiscqRfWithPulseTableFiber.md) | One qubit: core + RAM + control + RF tree over the link |
 | [Zcu216Top](soc/Zcu216Top.md) | ZCU216 board toplevel scaffolding |
+| **comm** — [Xcom](soc/Xcom.md) | The comm module: board-to-board link, its CPU register block, the accelerator socket |
+| [XcomBringup](soc/XcomBringup.md) | Board-to-board link (XCOM): what is proven, how to build it into a bitstream, how to test it |
+| [VivadoSynthesisNotes](soc/VivadoSynthesisNotes.md) | First real Vivado run of the XCOM build: resource, timing, per-submodule numbers |
 | [floorplan-harnesses](soc/floorplan-harnesses.md) | `RiscqFarmTop` / `RiscqCloneTop` floorplan-sweep tops |
 | [SOC_TIPS](soc/SOC_TIPS.md) | SoC / fabric / SpinalSim gotchas |
 | [vs QubiC datapath](soc/QUBIC_DATAPATH_COMPARISON.md) | Pulse→DAC datapath comparison vs QubiC |
@@ -91,10 +99,12 @@ The multi-qubit SoC tying cores to converter-edge DSP over a narrow posted link.
 | [BramFiber](soc/BramFiber.md) | Clock-crossing BRAM-blackbox bank as a fabric slave |
 | [BramWriteFiber](soc/BramWriteFiber.md) | Write-only clock-crossing BRAM bank (host-loaded envelope memory) |
 | [PostedStoreShim](soc/PostedStoreShim.md) | Local-ack posted-store adapter |
+| [DataCache](soc/DataCache.md) | Optional L1 data cache on the core's data bus (experiment, off by default) |
 | **link** — [RfLinkBridge](soc/RfLinkBridge.md) | Core-side posted-write funnel |
 | [RfLink](soc/RfLink.md) | The down-link payload, pipe, and demux |
 | [ReadoutResultLink](soc/ReadoutResultLink.md) | The readout result up-path |
 | **rf** — [PulseParamBuffer](soc/PulseParamBuffer.md) | DSP-side register file for one pulse generator |
+| [WaveWordBridge](soc/WaveWordBridge.md) | RfCmd writes → QICK's 168-bit wave word, released on time |
 | [RfChannels](soc/RfChannels.md) | `PulseDriveChannel` / `DemodChannel` converter-edge boxes |
 | [ControlMemMaps](soc/ControlMemMaps.md) | The per-core Time / Host control block |
 
@@ -114,15 +124,16 @@ ZCU216 Vivado flows that consume these designs are documented in
 
 ## Control-software framework — `docs/software/`
 
-The host/firmware framework that writes, loads, drives, and reads back the SoC (design specs). **Start
-with the [software framework overview](software/README.md).**
+The host/firmware framework that writes, loads, drives, and reads back the SoC (design specs). These pages come
+from upstream RISC-Q and were not imported into this repo; the code and its README are in
+[`software/`](../software/README.md), and the QICK builds' address map is `software/riscq/map.py`.
 
 | Doc | What |
 |---|---|
-| [01 — hardware contract](software/01-hardware-contract.md) | The memory map + fixed-point encodings (single source of truth) |
-| [02 — firmware](software/02-firmware.md) | `libriscq` bare-metal C library + build |
-| [03 — driver](software/03-driver.md) | The `Driver` ABC, backends, and `Soc` facade |
-| [04 — pulse & program](software/04-pulse-and-program.md) | Envelope generation + the sequence DSL |
-| [05 — remote](software/05-remote.md) | Pyro5 server / proxy |
-| [06 — co-sim](software/06-cosim.md) | cocotb backend + qutip ADC injection |
-| [board server](software/board-server.md) | Running riscq on the ZCU216: offline install, bundles, `riscq-board-server`, `RemoteDriver` |
+| 01 — hardware contract | The memory map + fixed-point encodings (single source of truth) |
+| 02 — firmware | `libriscq` bare-metal C library + build |
+| 03 — driver | The `Driver` ABC, backends, and `Soc` facade |
+| 04 — pulse & program | Envelope generation + the sequence DSL |
+| 05 — remote | Pyro5 server / proxy |
+| 06 — co-sim | cocotb backend + qutip ADC injection |
+| board server | Running riscq on the ZCU216: offline install, bundles, `riscq-board-server`, `RemoteDriver` |

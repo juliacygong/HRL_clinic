@@ -54,15 +54,29 @@ object PulseTableSocCpuSim extends App {
   val elfFile  = new File(sys.env.getOrElse("RISCQ_ELF", "src/riscq/soc/sim/sw/pulse_sched.elf"))
   require(elfFile.exists(), s"missing ${elfFile.getPath} — rebuild it per the header of sw/pulse_sched.S")
 
-  SimConfig.addSimulatorFlag("-Wno-MULTIDRIVEN") // the clock-crossing Bram blackbox arrays are written from clka+clkb
+  SimConfig.withFstWave                        // dump a .fst waveform (DAC/gate/time signals) for GTKWave
+    .addSimulatorFlag("-Wno-MULTIDRIVEN") // the clock-crossing Bram blackbox arrays are written from clka+clkb
     .addSimulatorFlag("--x-initial 0")           // 0-init pre-reset X state (the host→dsp CDC FIFO, X until the first
                                                  // host write) so it can't trip a spurious Tilelink decoder-miss —
                                                  // mirrors PulseTableSocSim; on hardware this state powers up defined.
     .compile {
-      val dut = PulseTableSoc(qubitNum, dacMap, adcMap, withTest = false)
+      // RISCQ_DCACHE=<sets>x<wordsPerLine> (or =1 for the default geometry) builds each core with the
+      // optional L1 D$ — the end-to-end check that the cache leaves the RF/MMIO path alone.
+      val dcache = sys.env.get("RISCQ_DCACHE").map {
+        case "1" | "true" => riscq.soc.fabric.DataCacheParam()
+        case spec =>
+          val Array(sets, wpl) = spec.split("x").map(_.toInt)
+          riscq.soc.fabric.DataCacheParam(sets = sets, wordsPerLine = wpl)
+      }
+      println(s"[PulseTableSocCpuSim] D-cache: ${dcache.map(c => s"${c.sets}x${c.wordsPerLine} (${c.capacityBytes} B)").getOrElse("off")}")
+      val dut = PulseTableSoc(qubitNum, dacMap, adcMap, withTest = false, dcache = dcache)
       dut.riscqArea.time.simPublic()
       dut.riscqArea.riscqCores(0).startTime.simPublic()
       dut.riscqArea.riscqCores(0).gatePulse.valid.simPublic()
+      val rfCmd = dut.riscqArea.riscqCores(0).riscvSoc.cmd
+      rfCmd.valid.simPublic()
+      rfCmd.payload.address.simPublic()
+      rfCmd.payload.data.simPublic()
       dut
     }.doSim("pulseTableSocCpu", seed = 42) { dut =>
     val hostCd = dut.clockDomain
@@ -75,7 +89,28 @@ object PulseTableSocCpuSim extends App {
 
     hostCd.forkStimulus(10)
     dspCd.forkStimulus(10)
+    val rfCmd = dut.riscqArea.riscqCores(0).riscvSoc.cmd
 
+    var ctrlSeq = 0
+
+    println("[RFCMD LOGGER] armed")
+
+    fork {
+      while (true) {
+        dspCd.waitFallingEdge()
+
+        if (rfCmd.valid.toBoolean) {
+          println(
+            f"[RFCMD] seq=$ctrlSeq%d " +
+            f"time=${dut.riscqArea.time.toBigInt}%d " +
+            f"addr=0x${rfCmd.payload.address.toBigInt}%05x " +
+            f"data=0x${rfCmd.payload.data.toBigInt}%08x"
+          )
+
+          ctrlSeq += 1
+        }
+      }
+    }
     val image = SparseMemory(seed = 0)
     new Elf(elfFile, 32).load(image, 0)
 
