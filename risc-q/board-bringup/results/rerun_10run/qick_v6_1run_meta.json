@@ -1,0 +1,13 @@
+{
+  "notebook": "nb_v6_1run.ipynb",
+  "config": {
+    "gen_ch": 3,
+    "ro_ch": 1,
+    "freq": 500.0,
+    "mixer_freq": 0.0,
+    "gain": 0.1,
+    "trig_time": 0.0,
+    "ro_len": 2.0
+  },
+  "samples": 614
+}

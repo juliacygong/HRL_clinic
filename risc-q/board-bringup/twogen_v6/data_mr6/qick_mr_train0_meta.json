@@ -1,0 +1,1 @@
+{"gen_ch0": 1, "gen_ch1": 0, "ro_ch": 0, "freq": 100.0, "gain": 0.1, "trig_time": 0.0, "ro_len": 2.4, "ro_freq": 100.0, "ro_gen": 1, "readout": {"fs": 2457.6, "decimation": 1, "f_dds": 2457.6, "f_output": 307.2, "f_fabric": 307.2}}

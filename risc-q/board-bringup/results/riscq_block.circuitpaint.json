@@ -1,0 +1,2678 @@
+{
+ "version": 1,
+ "components": [],
+ "drawings": [
+  {
+   "id": "rect-1",
+   "toolId": "rectangle",
+   "x": 808,
+   "y": 481,
+   "rotation": 0,
+   "strokeColor": "#7f7f7f",
+   "strokeWidth": 2,
+   "shapeWidth": 1170,
+   "shapeHeight": 820
+  },
+  {
+   "id": "text-2",
+   "toolId": "text",
+   "x": 808,
+   "y": 102,
+   "rotation": 0,
+   "text": "RISC-Q  PULSE_TABLE_SOC",
+   "strokeColor": "#000000",
+   "fontSize": 22
+  },
+  {
+   "id": "rect-3",
+   "toolId": "rectangle",
+   "x": 48,
+   "y": 200,
+   "rotation": 0,
+   "strokeColor": "#7030a0",
+   "strokeWidth": 2,
+   "shapeWidth": 40,
+   "shapeHeight": 40
+  },
+  {
+   "id": "text-4",
+   "toolId": "text",
+   "x": 48,
+   "y": 200,
+   "rotation": 0,
+   "text": "1",
+   "strokeColor": "#7030a0",
+   "fontSize": 13
+  },
+  {
+   "id": "text-7",
+   "toolId": "text",
+   "x": 205,
+   "y": 182,
+   "rotation": 0,
+   "text": "AXI4 - Host",
+   "strokeColor": "#000000",
+   "fontSize": 13
+  },
+  {
+   "id": "rect-8",
+   "toolId": "rectangle",
+   "x": 48,
+   "y": 304,
+   "rotation": 0,
+   "strokeColor": "#c55a11",
+   "strokeWidth": 2,
+   "shapeWidth": 40,
+   "shapeHeight": 40
+  },
+  {
+   "id": "text-9",
+   "toolId": "text",
+   "x": 48,
+   "y": 304,
+   "rotation": 0,
+   "text": "A",
+   "strokeColor": "#c55a11",
+   "fontSize": 13
+  },
+  {
+   "id": "rect-10",
+   "toolId": "rectangle",
+   "x": 48,
+   "y": 352,
+   "rotation": 0,
+   "strokeColor": "#c55a11",
+   "strokeWidth": 2,
+   "shapeWidth": 40,
+   "shapeHeight": 40
+  },
+  {
+   "id": "text-11",
+   "toolId": "text",
+   "x": 48,
+   "y": 352,
+   "rotation": 0,
+   "text": "A",
+   "strokeColor": "#c55a11",
+   "fontSize": 13
+  },
+  {
+   "id": "text-13",
+   "toolId": "text",
+   "x": 146,
+   "y": 286,
+   "rotation": 0,
+   "text": "AXIs + AXI-Lite",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "text-15",
+   "toolId": "text",
+   "x": 146,
+   "y": 334,
+   "rotation": 0,
+   "text": "AXIs + AXI-Lite",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "text-16",
+   "toolId": "text",
+   "x": 146,
+   "y": 381,
+   "rotation": 0,
+   "text": "gen envelope stream (s0_axis)",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "text-17",
+   "toolId": "text",
+   "x": 146,
+   "y": 397,
+   "rotation": 0,
+   "text": "+ gen registers (s_axi), hostClk",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-18",
+   "toolId": "rectangle",
+   "x": 405,
+   "y": 200,
+   "rotation": 0,
+   "strokeColor": "#843c0c",
+   "strokeWidth": 1,
+   "shapeWidth": 140,
+   "shapeHeight": 70
+  },
+  {
+   "id": "text-19",
+   "toolId": "text",
+   "x": 405,
+   "y": 193,
+   "rotation": 0,
+   "text": "HOST BUS",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "text-20",
+   "toolId": "text",
+   "x": 405,
+   "y": 207,
+   "rotation": 0,
+   "text": "AXI -> TileLink",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "rect-21",
+   "toolId": "rectangle",
+   "x": 595,
+   "y": 189,
+   "rotation": 0,
+   "strokeColor": "#7f7f7f",
+   "strokeWidth": 1,
+   "shapeWidth": 170,
+   "shapeHeight": 100
+  },
+  {
+   "id": "text-22",
+   "toolId": "text",
+   "x": 595,
+   "y": 155,
+   "rotation": 0,
+   "text": "HOST CTRL",
+   "strokeColor": "#000000",
+   "fontSize": 14
+  },
+  {
+   "id": "rect-23",
+   "toolId": "rectangle",
+   "x": 558,
+   "y": 195,
+   "rotation": 0,
+   "strokeColor": "#e02020",
+   "strokeWidth": 1,
+   "shapeWidth": 70,
+   "shapeHeight": 30
+  },
+  {
+   "id": "text-24",
+   "toolId": "text",
+   "x": 558,
+   "y": 195,
+   "rotation": 0,
+   "text": "reset",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "rect-25",
+   "toolId": "rectangle",
+   "x": 635,
+   "y": 195,
+   "rotation": 0,
+   "strokeColor": "#e02020",
+   "strokeWidth": 1,
+   "shapeWidth": 70,
+   "shapeHeight": 30
+  },
+  {
+   "id": "text-26",
+   "toolId": "text",
+   "x": 635,
+   "y": 195,
+   "rotation": 0,
+   "text": "time_offset",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-27",
+   "toolId": "text",
+   "x": 595,
+   "y": 226,
+   "rotation": 0,
+   "text": "(hostClk -> dspClk sync)",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-29",
+   "toolId": "rectangle",
+   "x": 832,
+   "y": 170,
+   "rotation": 0,
+   "strokeColor": "#7f7f7f",
+   "strokeWidth": 1,
+   "shapeWidth": 190,
+   "shapeHeight": 100
+  },
+  {
+   "id": "text-30",
+   "toolId": "text",
+   "x": 832,
+   "y": 138,
+   "rotation": 0,
+   "text": "TIME",
+   "strokeColor": "#000000",
+   "fontSize": 15
+  },
+  {
+   "id": "rect-31",
+   "toolId": "rectangle",
+   "x": 787,
+   "y": 179,
+   "rotation": 0,
+   "strokeColor": "#e02020",
+   "strokeWidth": 1,
+   "shapeWidth": 80,
+   "shapeHeight": 30
+  },
+  {
+   "id": "text-32",
+   "toolId": "text",
+   "x": 787,
+   "y": 179,
+   "rotation": 0,
+   "text": "ref_time",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "rect-33",
+   "toolId": "rectangle",
+   "x": 878,
+   "y": 179,
+   "rotation": 0,
+   "strokeColor": "#e02020",
+   "strokeWidth": 1,
+   "shapeWidth": 80,
+   "shapeHeight": 30
+  },
+  {
+   "id": "text-34",
+   "toolId": "text",
+   "x": 878,
+   "y": 179,
+   "rotation": 0,
+   "text": "sync_time",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-35",
+   "toolId": "text",
+   "x": 832,
+   "y": 210,
+   "rotation": 0,
+   "text": "+1 every 2 ns (dspClk)",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "text-37",
+   "toolId": "text",
+   "x": 707,
+   "y": 155,
+   "rotation": 0,
+   "text": "offset",
+   "strokeColor": "#c55a11",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-38",
+   "toolId": "rectangle",
+   "x": 1128,
+   "y": 170,
+   "rotation": 0,
+   "strokeColor": "#7f7f7f",
+   "strokeWidth": 1,
+   "shapeWidth": 300,
+   "shapeHeight": 100
+  },
+  {
+   "id": "text-39",
+   "toolId": "text",
+   "x": 1128,
+   "y": 138,
+   "rotation": 0,
+   "text": "ENVELOPE BRAMs (host-written)",
+   "strokeColor": "#000000",
+   "fontSize": 13
+  },
+  {
+   "id": "rect-40",
+   "toolId": "rectangle",
+   "x": 1056,
+   "y": 179,
+   "rotation": 0,
+   "strokeColor": "#e02020",
+   "strokeWidth": 1,
+   "shapeWidth": 130,
+   "shapeHeight": 30
+  },
+  {
+   "id": "text-41",
+   "toolId": "text",
+   "x": 1056,
+   "y": 179,
+   "rotation": 0,
+   "text": "demod 1024 x 32",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "rect-42",
+   "toolId": "rectangle",
+   "x": 1200,
+   "y": 179,
+   "rotation": 0,
+   "strokeColor": "#e02020",
+   "strokeWidth": 1,
+   "shapeWidth": 130,
+   "shapeHeight": 30
+  },
+  {
+   "id": "text-43",
+   "toolId": "text",
+   "x": 1200,
+   "y": 179,
+   "rotation": 0,
+   "text": "gate / readout",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-44",
+   "toolId": "text",
+   "x": 1050,
+   "y": 210,
+   "rotation": 0,
+   "text": "-> DEMOD CARRIER",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "text-45",
+   "toolId": "text",
+   "x": 1200,
+   "y": 210,
+   "rotation": 0,
+   "text": "unused with QICK gens",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-47",
+   "toolId": "rectangle",
+   "x": 520,
+   "y": 607,
+   "rotation": 0,
+   "strokeColor": "#000000",
+   "strokeWidth": 3,
+   "shapeWidth": 530,
+   "shapeHeight": 490
+  },
+  {
+   "id": "text-48",
+   "toolId": "text",
+   "x": 346,
+   "y": 390,
+   "rotation": 0,
+   "text": "CORE (RiscvSoc)",
+   "strokeColor": "#000000",
+   "fontSize": 18
+  },
+  {
+   "id": "rect-49",
+   "toolId": "rectangle",
+   "x": 421,
+   "y": 630,
+   "rotation": 0,
+   "strokeColor": "#000000",
+   "strokeWidth": 2,
+   "shapeWidth": 300,
+   "shapeHeight": 400
+  },
+  {
+   "id": "text-50",
+   "toolId": "text",
+   "x": 421,
+   "y": 450,
+   "rotation": 0,
+   "text": "CORE_CPU  (RV32I + Zmmul)",
+   "strokeColor": "#000000",
+   "fontSize": 12
+  },
+  {
+   "id": "rect-51",
+   "toolId": "rectangle",
+   "x": 421,
+   "y": 546,
+   "rotation": 0,
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "shapeWidth": 270,
+   "shapeHeight": 150
+  },
+  {
+   "id": "text-52",
+   "toolId": "text",
+   "x": 421,
+   "y": 486,
+   "rotation": 0,
+   "text": "PIPELINE",
+   "strokeColor": "#000000",
+   "fontSize": 12
+  },
+  {
+   "id": "rect-53",
+   "toolId": "rectangle",
+   "x": 336,
+   "y": 534,
+   "rotation": 0,
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 1,
+   "shapeWidth": 80,
+   "shapeHeight": 50
+  },
+  {
+   "id": "text-54",
+   "toolId": "text",
+   "x": 336,
+   "y": 534,
+   "rotation": 0,
+   "text": "FETCH",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "rect-55",
+   "toolId": "rectangle",
+   "x": 422,
+   "y": 534,
+   "rotation": 0,
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 1,
+   "shapeWidth": 80,
+   "shapeHeight": 50
+  },
+  {
+   "id": "text-56",
+   "toolId": "text",
+   "x": 422,
+   "y": 534,
+   "rotation": 0,
+   "text": "DECODE",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "rect-57",
+   "toolId": "rectangle",
+   "x": 507,
+   "y": 534,
+   "rotation": 0,
+   "strokeColor": "#bf9000",
+   "strokeWidth": 1,
+   "shapeWidth": 70,
+   "shapeHeight": 50
+  },
+  {
+   "id": "text-58",
+   "toolId": "text",
+   "x": 507,
+   "y": 528,
+   "rotation": 0,
+   "text": "REG",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "text-59",
+   "toolId": "text",
+   "x": 507,
+   "y": 541,
+   "rotation": 0,
+   "text": "FILE",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "rect-60",
+   "toolId": "rectangle",
+   "x": 336,
+   "y": 590,
+   "rotation": 0,
+   "strokeColor": "#548235",
+   "strokeWidth": 1,
+   "shapeWidth": 80,
+   "shapeHeight": 50
+  },
+  {
+   "id": "text-61",
+   "toolId": "text",
+   "x": 336,
+   "y": 590,
+   "rotation": 0,
+   "text": "ALU",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "rect-62",
+   "toolId": "rectangle",
+   "x": 422,
+   "y": 590,
+   "rotation": 0,
+   "strokeColor": "#548235",
+   "strokeWidth": 1,
+   "shapeWidth": 80,
+   "shapeHeight": 50
+  },
+  {
+   "id": "text-63",
+   "toolId": "text",
+   "x": 422,
+   "y": 590,
+   "rotation": 0,
+   "text": "MUL",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "rect-64",
+   "toolId": "rectangle",
+   "x": 507,
+   "y": 590,
+   "rotation": 0,
+   "strokeColor": "#7f7f7f",
+   "strokeWidth": 1,
+   "shapeWidth": 70,
+   "shapeHeight": 50
+  },
+  {
+   "id": "text-65",
+   "toolId": "text",
+   "x": 507,
+   "y": 584,
+   "rotation": 0,
+   "text": "WRITE",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-66",
+   "toolId": "text",
+   "x": 507,
+   "y": 597,
+   "rotation": 0,
+   "text": "BACK",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "rect-67",
+   "toolId": "rectangle",
+   "x": 352,
+   "y": 675,
+   "rotation": 0,
+   "strokeColor": "#7f7f7f",
+   "strokeWidth": 1,
+   "shapeWidth": 130,
+   "shapeHeight": 70
+  },
+  {
+   "id": "text-68",
+   "toolId": "text",
+   "x": 352,
+   "y": 668,
+   "rotation": 0,
+   "text": "BRANCH",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "text-69",
+   "toolId": "text",
+   "x": 352,
+   "y": 682,
+   "rotation": 0,
+   "text": "GShare + BTB",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "rect-70",
+   "toolId": "rectangle",
+   "x": 490,
+   "y": 675,
+   "rotation": 0,
+   "strokeColor": "#7f7f7f",
+   "strokeWidth": 1,
+   "shapeWidth": 130,
+   "shapeHeight": 70
+  },
+  {
+   "id": "text-71",
+   "toolId": "text",
+   "x": 490,
+   "y": 668,
+   "rotation": 0,
+   "text": "LSU",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "text-72",
+   "toolId": "text",
+   "x": 490,
+   "y": 682,
+   "rotation": 0,
+   "text": "load / store",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "rect-73",
+   "toolId": "rectangle",
+   "x": 352,
+   "y": 773,
+   "rotation": 0,
+   "strokeColor": "#7f7f7f",
+   "strokeWidth": 1,
+   "shapeWidth": 130,
+   "shapeHeight": 90
+  },
+  {
+   "id": "text-74",
+   "toolId": "text",
+   "x": 352,
+   "y": 773,
+   "rotation": 0,
+   "text": "CSR",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "rect-75",
+   "toolId": "rectangle",
+   "x": 490,
+   "y": 773,
+   "rotation": 0,
+   "strokeColor": "#7f7f7f",
+   "strokeWidth": 1,
+   "shapeWidth": 130,
+   "shapeHeight": 90
+  },
+  {
+   "id": "text-76",
+   "toolId": "text",
+   "x": 490,
+   "y": 760,
+   "rotation": 0,
+   "text": "POSTED STORE",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-77",
+   "toolId": "text",
+   "x": 490,
+   "y": 773,
+   "rotation": 0,
+   "text": "SHIM",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-78",
+   "toolId": "text",
+   "x": 490,
+   "y": 785,
+   "rotation": 0,
+   "text": "(4 deep)",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "rect-79",
+   "toolId": "rectangle",
+   "x": 642,
+   "y": 672,
+   "rotation": 0,
+   "strokeColor": "#000000",
+   "strokeWidth": 2,
+   "shapeWidth": 120,
+   "shapeHeight": 320
+  },
+  {
+   "id": "text-80",
+   "toolId": "text",
+   "x": 642,
+   "y": 531,
+   "rotation": 0,
+   "text": "CORE_MEM",
+   "strokeColor": "#000000",
+   "fontSize": 12
+  },
+  {
+   "id": "rect-81",
+   "toolId": "rectangle",
+   "x": 642,
+   "y": 653,
+   "rotation": 0,
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 1,
+   "shapeWidth": 100,
+   "shapeHeight": 130
+  },
+  {
+   "id": "text-82",
+   "toolId": "text",
+   "x": 642,
+   "y": 632,
+   "rotation": 0,
+   "text": "I/D RAM",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "text-83",
+   "toolId": "text",
+   "x": 642,
+   "y": 646,
+   "rotation": 0,
+   "text": "16 KB",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "text-84",
+   "toolId": "text",
+   "x": 642,
+   "y": 660,
+   "rotation": 0,
+   "text": "URAM",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "text-85",
+   "toolId": "text",
+   "x": 642,
+   "y": 673,
+   "rotation": 0,
+   "text": "4096 x 32",
+   "strokeColor": "#000000",
+   "fontSize": 11
+  },
+  {
+   "id": "text-86",
+   "toolId": "text",
+   "x": 642,
+   "y": 742,
+   "rotation": 0,
+   "text": "port 0: data",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "text-87",
+   "toolId": "text",
+   "x": 642,
+   "y": 762,
+   "rotation": 0,
+   "text": "port 1: fetch",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "text-88",
+   "toolId": "text",
+   "x": 642,
+   "y": 781,
+   "rotation": 0,
+   "text": "+ host iLoad",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "text-89",
+   "toolId": "text",
+   "x": 642,
+   "y": 810,
+   "rotation": 0,
+   "text": "CPU 0x8000_0000",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-90",
+   "toolId": "rectangle",
+   "x": 642,
+   "y": 494,
+   "rotation": 0,
+   "strokeColor": "#e02020",
+   "strokeWidth": 1,
+   "shapeWidth": 80,
+   "shapeHeight": 20
+  },
+  {
+   "id": "text-91",
+   "toolId": "text",
+   "x": 642,
+   "y": 494,
+   "rotation": 0,
+   "text": "iLoad",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-93",
+   "toolId": "text",
+   "x": 642,
+   "y": 426,
+   "rotation": 0,
+   "text": "fetch / iLoad arbiter",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-98",
+   "toolId": "rectangle",
+   "x": 744,
+   "y": 410,
+   "rotation": 0,
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "shapeWidth": 70,
+   "shapeHeight": 60
+  },
+  {
+   "id": "text-99",
+   "toolId": "text",
+   "x": 744,
+   "y": 398,
+   "rotation": 0,
+   "text": "CTRL",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "text-100",
+   "toolId": "text",
+   "x": 744,
+   "y": 410,
+   "rotation": 0,
+   "text": "time",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "text-101",
+   "toolId": "text",
+   "x": 744,
+   "y": 421,
+   "rotation": 0,
+   "text": "0xBFF8",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-102",
+   "toolId": "rectangle",
+   "x": 744,
+   "y": 576,
+   "rotation": 0,
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "shapeWidth": 70,
+   "shapeHeight": 90
+  },
+  {
+   "id": "text-103",
+   "toolId": "text",
+   "x": 744,
+   "y": 559,
+   "rotation": 0,
+   "text": "RF LINK",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "text-104",
+   "toolId": "text",
+   "x": 744,
+   "y": 570,
+   "rotation": 0,
+   "text": "BRIDGE",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "text-105",
+   "toolId": "text",
+   "x": 744,
+   "y": 582,
+   "rotation": 0,
+   "text": "0x10000-",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "text-106",
+   "toolId": "text",
+   "x": 744,
+   "y": 593,
+   "rotation": 0,
+   "text": "0x4FFFF",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-107",
+   "toolId": "rectangle",
+   "x": 744,
+   "y": 762,
+   "rotation": 0,
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "shapeWidth": 70,
+   "shapeHeight": 60
+  },
+  {
+   "id": "text-108",
+   "toolId": "text",
+   "x": 744,
+   "y": 750,
+   "rotation": 0,
+   "text": "RESULT",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "text-109",
+   "toolId": "text",
+   "x": 744,
+   "y": 762,
+   "rotation": 0,
+   "text": "SINK",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "text-110",
+   "toolId": "text",
+   "x": 744,
+   "y": 773,
+   "rotation": 0,
+   "text": "0x4200",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "text-112",
+   "toolId": "text",
+   "x": 618,
+   "y": 312,
+   "rotation": 0,
+   "text": "core reset (CPU, bridge, ctrl)",
+   "strokeColor": "#843c0c",
+   "fontSize": 8
+  },
+  {
+   "id": "rect-114",
+   "toolId": "rectangle",
+   "x": 1086,
+   "y": 575,
+   "rotation": 0,
+   "strokeColor": "#000000",
+   "strokeWidth": 3,
+   "shapeWidth": 560,
+   "shapeHeight": 560
+  },
+  {
+   "id": "text-115",
+   "toolId": "text",
+   "x": 1086,
+   "y": 325,
+   "rotation": 0,
+   "text": "RF CHANNELS",
+   "strokeColor": "#000000",
+   "fontSize": 20
+  },
+  {
+   "id": "text-116",
+   "toolId": "text",
+   "x": 1086,
+   "y": 347,
+   "rotation": 0,
+   "text": "CPU addresses: gate 0x10000, readout 0x20000, demod 0x30000",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-117",
+   "toolId": "rectangle",
+   "x": 1003,
+   "y": 379,
+   "rotation": 0,
+   "strokeColor": "#bf9000",
+   "strokeWidth": 1,
+   "shapeWidth": 210,
+   "shapeHeight": 40
+  },
+  {
+   "id": "text-118",
+   "toolId": "text",
+   "x": 950,
+   "y": 379,
+   "rotation": 0,
+   "text": "Time",
+   "strokeColor": "#000000",
+   "fontSize": 13
+  },
+  {
+   "id": "rect-119",
+   "toolId": "rectangle",
+   "x": 1042,
+   "y": 379,
+   "rotation": 0,
+   "strokeColor": "#e02020",
+   "strokeWidth": 1,
+   "shapeWidth": 110,
+   "shapeHeight": 30
+  },
+  {
+   "id": "text-120",
+   "toolId": "text",
+   "x": 1042,
+   "y": 379,
+   "rotation": 0,
+   "text": "time[31:0]",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-123",
+   "toolId": "text",
+   "x": 800,
+   "y": 558,
+   "rotation": 0,
+   "text": "",
+   "strokeColor": "#000000",
+   "fontSize": 13
+  },
+  {
+   "id": "text-124",
+   "toolId": "text",
+   "x": 800,
+   "y": 597,
+   "rotation": 0,
+   "text": "RfCmd",
+   "strokeColor": "#548235",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-125",
+   "toolId": "rectangle",
+   "x": 846,
+   "y": 584,
+   "rotation": 0,
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "shapeWidth": 50,
+   "shapeHeight": 300
+  },
+  {
+   "id": "text-126",
+   "toolId": "text",
+   "x": 846,
+   "y": 559,
+   "rotation": 0,
+   "text": "LINK",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-127",
+   "toolId": "text",
+   "x": 846,
+   "y": 572,
+   "rotation": 0,
+   "text": "PIPE",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-128",
+   "toolId": "text",
+   "x": 846,
+   "y": 584,
+   "rotation": 0,
+   "text": "x4",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-129",
+   "toolId": "text",
+   "x": 846,
+   "y": 596,
+   "rotation": 0,
+   "text": "+",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-130",
+   "toolId": "text",
+   "x": 846,
+   "y": 609,
+   "rotation": 0,
+   "text": "DEMUX",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "rect-134",
+   "toolId": "rectangle",
+   "x": 947,
+   "y": 464,
+   "rotation": 0,
+   "strokeColor": "#548235",
+   "strokeWidth": 1,
+   "shapeWidth": 100,
+   "shapeHeight": 60
+  },
+  {
+   "id": "text-135",
+   "toolId": "text",
+   "x": 947,
+   "y": 458,
+   "rotation": 0,
+   "text": "GATE PARAM",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "text-136",
+   "toolId": "text",
+   "x": 947,
+   "y": 470,
+   "rotation": 0,
+   "text": "BUFFER (8 slots)",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-137",
+   "toolId": "rectangle",
+   "x": 1056,
+   "y": 464,
+   "rotation": 0,
+   "strokeColor": "#7f7f7f",
+   "strokeWidth": 1,
+   "shapeWidth": 80,
+   "shapeHeight": 60
+  },
+  {
+   "id": "text-138",
+   "toolId": "text",
+   "x": 1056,
+   "y": 458,
+   "rotation": 0,
+   "text": "WaveWord",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-139",
+   "toolId": "text",
+   "x": 1056,
+   "y": 470,
+   "rotation": 0,
+   "text": "BRIDGE",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "rect-140",
+   "toolId": "rectangle",
+   "x": 1134,
+   "y": 464,
+   "rotation": 0,
+   "strokeColor": "#c55a11",
+   "strokeWidth": 1,
+   "shapeWidth": 50,
+   "shapeHeight": 50
+  },
+  {
+   "id": "text-141",
+   "toolId": "text",
+   "x": 1134,
+   "y": 464,
+   "rotation": 0,
+   "text": "CDC",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "rect-142",
+   "toolId": "rectangle",
+   "x": 1211,
+   "y": 464,
+   "rotation": 0,
+   "strokeColor": "#c55a11",
+   "strokeWidth": 1,
+   "shapeWidth": 80,
+   "shapeHeight": 60
+  },
+  {
+   "id": "text-143",
+   "toolId": "text",
+   "x": 1211,
+   "y": 458,
+   "rotation": 0,
+   "text": "SG",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "text-144",
+   "toolId": "text",
+   "x": 1211,
+   "y": 470,
+   "rotation": 0,
+   "text": "TRANSLATOR",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-145",
+   "toolId": "rectangle",
+   "x": 1309,
+   "y": 464,
+   "rotation": 0,
+   "strokeColor": "#c55a11",
+   "strokeWidth": 1,
+   "shapeWidth": 90,
+   "shapeHeight": 60
+  },
+  {
+   "id": "text-146",
+   "toolId": "text",
+   "x": 1309,
+   "y": 458,
+   "rotation": 0,
+   "text": "SIGNAL",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-147",
+   "toolId": "text",
+   "x": 1309,
+   "y": 470,
+   "rotation": 0,
+   "text": "GEN v6",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-154",
+   "toolId": "text",
+   "x": 1456,
+   "y": 446,
+   "rotation": 0,
+   "text": "DAC 3_228 PORT",
+   "strokeColor": "#000000",
+   "fontSize": 12
+  },
+  {
+   "id": "text-155",
+   "toolId": "text",
+   "x": 1456,
+   "y": 490,
+   "rotation": 0,
+   "text": "program gen 0",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-156",
+   "toolId": "rectangle",
+   "x": 1555,
+   "y": 464,
+   "rotation": 0,
+   "strokeColor": "#c55a11",
+   "strokeWidth": 2,
+   "shapeWidth": 40,
+   "shapeHeight": 40
+  },
+  {
+   "id": "text-157",
+   "toolId": "text",
+   "x": 1555,
+   "y": 464,
+   "rotation": 0,
+   "text": "B",
+   "strokeColor": "#c55a11",
+   "fontSize": 13
+  },
+  {
+   "id": "rect-158",
+   "toolId": "rectangle",
+   "x": 947,
+   "y": 576,
+   "rotation": 0,
+   "strokeColor": "#548235",
+   "strokeWidth": 1,
+   "shapeWidth": 100,
+   "shapeHeight": 60
+  },
+  {
+   "id": "text-159",
+   "toolId": "text",
+   "x": 947,
+   "y": 570,
+   "rotation": 0,
+   "text": "READOUT PARAM",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "text-160",
+   "toolId": "text",
+   "x": 947,
+   "y": 582,
+   "rotation": 0,
+   "text": "BUFFER (8 slots)",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-161",
+   "toolId": "rectangle",
+   "x": 1056,
+   "y": 576,
+   "rotation": 0,
+   "strokeColor": "#7f7f7f",
+   "strokeWidth": 1,
+   "shapeWidth": 80,
+   "shapeHeight": 60
+  },
+  {
+   "id": "text-162",
+   "toolId": "text",
+   "x": 1056,
+   "y": 570,
+   "rotation": 0,
+   "text": "WaveWord",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-163",
+   "toolId": "text",
+   "x": 1056,
+   "y": 582,
+   "rotation": 0,
+   "text": "BRIDGE",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "rect-164",
+   "toolId": "rectangle",
+   "x": 1134,
+   "y": 576,
+   "rotation": 0,
+   "strokeColor": "#c55a11",
+   "strokeWidth": 1,
+   "shapeWidth": 50,
+   "shapeHeight": 50
+  },
+  {
+   "id": "text-165",
+   "toolId": "text",
+   "x": 1134,
+   "y": 576,
+   "rotation": 0,
+   "text": "CDC",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "rect-166",
+   "toolId": "rectangle",
+   "x": 1211,
+   "y": 576,
+   "rotation": 0,
+   "strokeColor": "#c55a11",
+   "strokeWidth": 1,
+   "shapeWidth": 80,
+   "shapeHeight": 60
+  },
+  {
+   "id": "text-167",
+   "toolId": "text",
+   "x": 1211,
+   "y": 570,
+   "rotation": 0,
+   "text": "SG",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "text-168",
+   "toolId": "text",
+   "x": 1211,
+   "y": 582,
+   "rotation": 0,
+   "text": "TRANSLATOR",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-169",
+   "toolId": "rectangle",
+   "x": 1309,
+   "y": 576,
+   "rotation": 0,
+   "strokeColor": "#c55a11",
+   "strokeWidth": 1,
+   "shapeWidth": 90,
+   "shapeHeight": 60
+  },
+  {
+   "id": "text-170",
+   "toolId": "text",
+   "x": 1309,
+   "y": 570,
+   "rotation": 0,
+   "text": "SIGNAL",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-171",
+   "toolId": "text",
+   "x": 1309,
+   "y": 582,
+   "rotation": 0,
+   "text": "GEN v6",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-178",
+   "toolId": "text",
+   "x": 1456,
+   "y": 558,
+   "rotation": 0,
+   "text": "DAC 1_228 PORT",
+   "strokeColor": "#000000",
+   "fontSize": 12
+  },
+  {
+   "id": "text-179",
+   "toolId": "text",
+   "x": 1456,
+   "y": 602,
+   "rotation": 0,
+   "text": "program gen 1",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-180",
+   "toolId": "rectangle",
+   "x": 1555,
+   "y": 576,
+   "rotation": 0,
+   "strokeColor": "#c55a11",
+   "strokeWidth": 2,
+   "shapeWidth": 40,
+   "shapeHeight": 40
+  },
+  {
+   "id": "text-181",
+   "toolId": "text",
+   "x": 1555,
+   "y": 576,
+   "rotation": 0,
+   "text": "B",
+   "strokeColor": "#c55a11",
+   "fontSize": 13
+  },
+  {
+   "id": "text-182",
+   "toolId": "text",
+   "x": 1134,
+   "y": 531,
+   "rotation": 0,
+   "text": "dspClk | genClk",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 8
+  },
+  {
+   "id": "rect-183",
+   "toolId": "rectangle",
+   "x": 965,
+   "y": 698,
+   "rotation": 0,
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 1,
+   "shapeWidth": 140,
+   "shapeHeight": 60
+  },
+  {
+   "id": "text-184",
+   "toolId": "text",
+   "x": 965,
+   "y": 691,
+   "rotation": 0,
+   "text": "DEMOD CARRIER",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-185",
+   "toolId": "text",
+   "x": 965,
+   "y": 704,
+   "rotation": 0,
+   "text": "(1 slot)",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "rect-186",
+   "toolId": "rectangle",
+   "x": 1136,
+   "y": 698,
+   "rotation": 0,
+   "strokeColor": "#7f7f7f",
+   "strokeWidth": 1,
+   "shapeWidth": 160,
+   "shapeHeight": 80
+  },
+  {
+   "id": "text-187",
+   "toolId": "text",
+   "x": 1136,
+   "y": 691,
+   "rotation": 0,
+   "text": "READOUT DECODER",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-188",
+   "toolId": "text",
+   "x": 1136,
+   "y": 704,
+   "rotation": 0,
+   "text": "ADC x carrier -> I, Q",
+   "strokeColor": "#000000",
+   "fontSize": 10
+  },
+  {
+   "id": "text-192",
+   "toolId": "text",
+   "x": 794,
+   "y": 744,
+   "rotation": 0,
+   "text": "",
+   "strokeColor": "#000000",
+   "fontSize": 13
+  },
+  {
+   "id": "text-193",
+   "toolId": "text",
+   "x": 960,
+   "y": 752,
+   "rotation": 0,
+   "text": "result (I, Q) via linkPipe x4",
+   "strokeColor": "#2e75b6",
+   "fontSize": 9
+  },
+  {
+   "id": "rect-194",
+   "toolId": "rectangle",
+   "x": 1000,
+   "y": 813,
+   "rotation": 0,
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 1,
+   "shapeWidth": 210,
+   "shapeHeight": 60
+  },
+  {
+   "id": "text-195",
+   "toolId": "text",
+   "x": 1000,
+   "y": 807,
+   "rotation": 0,
+   "text": "READOUT BUFFERS  2 x 1024 x 128",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "text-196",
+   "toolId": "text",
+   "x": 1000,
+   "y": 818,
+   "rotation": 0,
+   "text": "written while the demod carrier is valid",
+   "strokeColor": "#000000",
+   "fontSize": 9
+  },
+  {
+   "id": "text-200",
+   "toolId": "text",
+   "x": 480,
+   "y": 882,
+   "rotation": 0,
+   "text": "host reads captures",
+   "strokeColor": "#7030a0",
+   "fontSize": 9
+  },
+  {
+   "id": "text-202",
+   "toolId": "text",
+   "x": 1456,
+   "y": 696,
+   "rotation": 0,
+   "text": "ADC 0_226 PORT",
+   "strokeColor": "#000000",
+   "fontSize": 12
+  },
+  {
+   "id": "text-204",
+   "toolId": "text",
+   "x": 1456,
+   "y": 760,
+   "rotation": 0,
+   "text": "ADC 2_226 PORT",
+   "strokeColor": "#000000",
+   "fontSize": 12
+  },
+  {
+   "id": "rect-205",
+   "toolId": "rectangle",
+   "x": 1555,
+   "y": 714,
+   "rotation": 0,
+   "strokeColor": "#c55a11",
+   "strokeWidth": 2,
+   "shapeWidth": 40,
+   "shapeHeight": 40
+  },
+  {
+   "id": "text-206",
+   "toolId": "text",
+   "x": 1555,
+   "y": 714,
+   "rotation": 0,
+   "text": "D",
+   "strokeColor": "#c55a11",
+   "fontSize": 13
+  },
+  {
+   "id": "rect-207",
+   "toolId": "rectangle",
+   "x": 1555,
+   "y": 778,
+   "rotation": 0,
+   "strokeColor": "#c55a11",
+   "strokeWidth": 2,
+   "shapeWidth": 40,
+   "shapeHeight": 40
+  },
+  {
+   "id": "text-208",
+   "toolId": "text",
+   "x": 1555,
+   "y": 778,
+   "rotation": 0,
+   "text": "D",
+   "strokeColor": "#c55a11",
+   "fontSize": 13
+  },
+  {
+   "id": "text-209",
+   "toolId": "text",
+   "x": 1456,
+   "y": 742,
+   "rotation": 0,
+   "text": "adcPipe x3 each",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 9
+  },
+  {
+   "id": "text-213",
+   "toolId": "text",
+   "x": 1200,
+   "y": 794,
+   "rotation": 0,
+   "text": "robs(0)",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 8
+  },
+  {
+   "id": "text-214",
+   "toolId": "text",
+   "x": 1200,
+   "y": 835,
+   "rotation": 0,
+   "text": "robs(1)",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 8
+  },
+  {
+   "id": "text-215",
+   "toolId": "text",
+   "x": 808,
+   "y": 914,
+   "rotation": 0,
+   "text": "dspClk 500 MHz: core, time, RF channels, decoder, capture.   genClk = RFDC clk_dac0 500 MHz: sg_translator + gens (async to dspClk, crossed by axis_cdcsync_v1).   hostClk 100 MHz: host bus, gen s_axi / s0_axis.",
+   "strokeColor": "#7f7f7f",
+   "fontSize": 10
+  },
+  {
+   "id": "text-216",
+   "toolId": "text",
+   "x": 808,
+   "y": 942,
+   "rotation": 0,
+   "text": "Figure: RISC-Q PulseTableSoc block diagram (zcu216-qick-1q-2loop build)",
+   "strokeColor": "#2e75b6",
+   "fontSize": 13
+  }
+ ],
+ "wires": [
+  {
+   "id": "wire-5",
+   "x": 205,
+   "y": 200,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": -131,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#7030a0",
+   "strokeWidth": 5,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-6",
+   "x": 205,
+   "y": 200,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 131,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#7030a0",
+   "strokeWidth": 5,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-12",
+   "x": 74,
+   "y": 304,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 144,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 5,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-14",
+   "x": 74,
+   "y": 352,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 144,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 5,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-28",
+   "x": 474,
+   "y": 182,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 38,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-36",
+   "x": 678,
+   "y": 166,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 58,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#c55a11",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-46",
+   "x": 405,
+   "y": 234,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 9
+    },
+    {
+     "x": 549,
+     "y": 9
+    },
+    {
+     "x": 549,
+     "y": -32
+    },
+    {
+     "x": 571,
+     "y": -32
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-92",
+   "x": 586,
+   "y": 438,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 112,
+     "y": 0
+    },
+    {
+     "x": 80,
+     "y": 45
+    },
+    {
+     "x": 32,
+     "y": 45
+    },
+    {
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#1f3864",
+   "strokeWidth": 2,
+   "arrowEnd": false
+  },
+  {
+   "id": "wire-94",
+   "x": 554,
+   "y": 528,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 16,
+     "y": 0
+    },
+    {
+     "x": 16,
+     "y": -67
+    },
+    {
+     "x": 44,
+     "y": -67
+    }
+   ],
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 1,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-95",
+   "x": 642,
+   "y": 506,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 80
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-96",
+   "x": 554,
+   "y": 675,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 38,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 1,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-97",
+   "x": 405,
+   "y": 243,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 87
+    },
+    {
+     "x": 237,
+     "y": 87
+    },
+    {
+     "x": 237,
+     "y": 195
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-111",
+   "x": 554,
+   "y": 208,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 90
+    },
+    {
+     "x": 134,
+     "y": 90
+    },
+    {
+     "x": 134,
+     "y": 152
+    }
+   ],
+   "strokeColor": "#843c0c",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-113",
+   "x": 917,
+   "y": 192,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 77
+    },
+    {
+     "x": -173,
+     "y": 77
+    },
+    {
+     "x": -173,
+     "y": 186
+    }
+   ],
+   "strokeColor": "#c55a11",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-121",
+   "x": 917,
+   "y": 269,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 85,
+     "y": 0
+    },
+    {
+     "x": 85,
+     "y": 89
+    }
+   ],
+   "strokeColor": "#c55a11",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-122",
+   "x": 781,
+   "y": 576,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 38,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#548235",
+   "strokeWidth": 5,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-131",
+   "x": 874,
+   "y": 464,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 22,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#548235",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-132",
+   "x": 874,
+   "y": 576,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 22,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#548235",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-133",
+   "x": 874,
+   "y": 698,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 22,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-148",
+   "x": 998,
+   "y": 464,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 16,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-149",
+   "x": 1098,
+   "y": 464,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 12,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-150",
+   "x": 1158,
+   "y": 464,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 13,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-151",
+   "x": 1251,
+   "y": 464,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 13,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-152",
+   "x": 1354,
+   "y": 464,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 38,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 2,
+   "arrowEnd": false
+  },
+  {
+   "id": "wire-153",
+   "x": 1392,
+   "y": 464,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 128,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#548235",
+   "strokeWidth": 5,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-172",
+   "x": 998,
+   "y": 576,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 16,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-173",
+   "x": 1098,
+   "y": 576,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 12,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-174",
+   "x": 1158,
+   "y": 576,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 13,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-175",
+   "x": 1251,
+   "y": 576,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 13,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-176",
+   "x": 1354,
+   "y": 576,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 38,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 2,
+   "arrowEnd": false
+  },
+  {
+   "id": "wire-177",
+   "x": 1392,
+   "y": 576,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 128,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#548235",
+   "strokeWidth": 5,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-189",
+   "x": 1034,
+   "y": 698,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 22,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#000000",
+   "strokeWidth": 1,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-190",
+   "x": 1136,
+   "y": 736,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 26
+    },
+    {
+     "x": -328,
+     "y": 26
+    }
+   ],
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 2,
+   "arrowEnd": false
+  },
+  {
+   "id": "wire-191",
+   "x": 808,
+   "y": 762,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": -27,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 5,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-197",
+   "x": 218,
+   "y": 304,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 19,
+     "y": 0
+    },
+    {
+     "x": 19,
+     "y": -48
+    },
+    {
+     "x": 1091,
+     "y": -48
+    },
+    {
+     "x": 1091,
+     "y": 128
+    }
+   ],
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-198",
+   "x": 218,
+   "y": 352,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 32,
+     "y": 0
+    },
+    {
+     "x": 32,
+     "y": -70
+    },
+    {
+     "x": 1161,
+     "y": -70
+    },
+    {
+     "x": 1161,
+     "y": 278
+    },
+    {
+     "x": 1091,
+     "y": 278
+    },
+    {
+     "x": 1091,
+     "y": 256
+    }
+   ],
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-199",
+   "x": 336,
+   "y": 214,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": -93,
+     "y": 0
+    },
+    {
+     "x": -93,
+     "y": 660
+    },
+    {
+     "x": 664,
+     "y": 660
+    },
+    {
+     "x": 664,
+     "y": 631
+    }
+   ],
+   "strokeColor": "#7030a0",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-201",
+   "x": 1520,
+   "y": 714,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": -128,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 5,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-203",
+   "x": 1520,
+   "y": 778,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": -128,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 5,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-210",
+   "x": 1392,
+   "y": 714,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": -176,
+     "y": 0
+    }
+   ],
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-211",
+   "x": 1290,
+   "y": 714,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 89
+    },
+    {
+     "x": -186,
+     "y": 89
+    }
+   ],
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  },
+  {
+   "id": "wire-212",
+   "x": 1392,
+   "y": 778,
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": -74,
+     "y": 0
+    },
+    {
+     "x": -74,
+     "y": 48
+    },
+    {
+     "x": -288,
+     "y": 48
+    }
+   ],
+   "strokeColor": "#2e75b6",
+   "strokeWidth": 2,
+   "arrowEnd": true
+  }
+ ]
+}
