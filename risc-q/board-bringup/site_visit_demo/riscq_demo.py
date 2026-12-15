@@ -26,9 +26,9 @@ from scipy.signal import hilbert
 HERE = Path(__file__).resolve().parent
 BB = HERE.parent                                        # risc-q/board-bringup
 REPO = BB.parent.parent                                 # HRL_clinic
-# the compiler checkout: $RISCQ_COMPILER, else ~/HRL_clinic_compiler on the lab server, else this repo (laptop bundle)
+# the compiler checkout: $RISCQ_COMPILER, else this repo (the compiler is merged here), else ~/HRL_clinic_compiler
 COMPILER = Path(os.environ.get("RISCQ_COMPILER") or next(
-    (p for p in (Path.home() / "HRL_clinic_compiler", REPO) if (p / "qick_lib/qick/asm_riscv.py").exists()), REPO))
+    (p for p in (REPO, Path.home() / "HRL_clinic_compiler") if (p / "qick_lib/qick/asm_riscv.py").exists()), REPO))
 BUILD = Path(os.environ.get("RISCQ_BUILD", REPO / "risc-q/build/riscvsoc-bd-qick-2loop-s32st-spread"))
 TOOLCHAIN = Path(os.environ.get("RISCQ_TOOLCHAIN", Path.home() / ".local/opt/riscv-llvm/riscv/bin"))
 BOARD = os.environ.get("BOARD_HOST", "xilinx@192.168.2.99")

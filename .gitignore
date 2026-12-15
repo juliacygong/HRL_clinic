@@ -91,3 +91,4 @@ risc-q/board-bringup/twogen_v6/data*/**/*.csv
 risc-q/board-bringup/twogen_v6/data*/**/*.npy
 risc-q/board-bringup/results/**/*.csv
 risc-q/board-bringup/results/**/*.vcd
+verification/timing/runs/**/*.prev

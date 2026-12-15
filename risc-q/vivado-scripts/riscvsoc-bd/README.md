@@ -48,20 +48,25 @@ With `RISCQ_QICK=1` the same flow builds the **QICK variant**: each core's pulse
 `<clinic>/firmware`. There's no floorplan (the 14q one doesn't apply), and each gen's envelope stream gets an
 `axi_fifo_mm_s` that the PS fills. The design is chosen by the JSON config:
 
-| Config (`software/configs/`) | Gens | Clocks | Use | Status |
+| Config (`software/configs/`) | Gens | Clocks | Use | Status (bitstream project used) |
 |---|---|---|---|---|
-| `zcu216-qick-1q.json` | 2 (gate → DAC 0, readout) | 500 MHz gens, native 8 GS/s DACs | first smoke-test build | built, booted on the board |
-| `zcu216-qick-1q-loopback.json` | 2 (gate → DAC 14, ADC 8) | 500 MHz | single-cable loopback measurement | built, measured ([board-bringup](../../board-bringup/README.md)) |
+| `zcu216-qick-1q.json` | 2 (gate → DAC 0, readout → DAC 1; ADC 0) | 500 MHz gens, native 8 GS/s DACs | first smoke-test build | built, booted on the board (`riscvsoc-bd-qick`) |
+| `zcu216-qick-1q-loopback.json` | 2 (gate → DAC 14, ADC 8) | 500 MHz | single-cable loopback measurement | built, measured (`riscvsoc-bd-qick-lb`, [board-bringup](../../board-bringup/README.md)) |
 | `zcu216-qick-1q-2loop.json` | 2 (gate → DAC 3, readout → DAC 1; ADC 8, capture ADC 10) | 500 MHz | two-cable comparison against tProc v2 | built, measured ([twogen_v6](../../board-bringup/twogen_v6/README.md)) |
-| `zcu216-qick-1q-2loop-s32.json` | 2, 32 pulse slots per gen | 500 MHz | slot tables | built, measured ([slot_tables](../../board-bringup/slot_tables/README.md)) |
-| `zcu216-qick-1q-2loop-qickclk.json` | 2 | stock QICK rates: DACs 9584.64 MS/s (599.04 MHz gens), ADCs 2457.6 MS/s on a 307.2 MHz dspClk | the same clocks as tProc v2 | needs `board-bringup/LMK04828_qickclk_307.2.txt` |
-| `zcu216-qick-1q-2loop-qickclk491.json` | 2 | 599.04 MHz gens, 491.52 MHz dspClk | QICK-clock variant | needs `board-bringup/LMK04828_qickclk_491.52.txt` |
+| `zcu216-qick-1q-2loop-s32.json` | 2, 32 pulse slots per gen | 500 MHz | slot tables; the site-visit demo's build | built, measured (`riscvsoc-bd-qick-2loop-s32st-spread`, place directive `AltSpreadLogic_high`; [slot_tables](../../board-bringup/slot_tables/README.md)) |
+| `zcu216-qick-1q-2loop-qickclk.json` | 2 | stock QICK rates: DACs 9584.64 MS/s (599.04 MHz gens), ADCs 2457.6 MS/s on a 307.2 MHz dspClk | the same clocks as tProc v2 | no committed measurements; needs `board-bringup/LMK04828_qickclk_307.2.txt` |
+| `zcu216-qick-1q-2loop-qickclk491.json` | 2 | 599.04 MHz gens, 491.52 MHz dspClk | QICK-clock variant | no committed measurements; needs `board-bringup/LMK04828_qickclk_491.52.txt` |
 | `zcu216-qick-16g.json` | **16** on one core, one shared envelope FIFO, 2048-sample tables | 500 MHz | many-generator build | simulation passes, places, **timing not closed**, not run on the board ([qick16](../../board-bringup/results/qick16/README.md)) |
 
 ```bash
 RISCQ_QICK=1 RISCQ_PROJ_NAME=riscvsoc-bd-qick-16g \
   RISCQ_CONFIG=software/configs/zcu216-qick-16g.json ./build-riscvsoc-bd.sh
 ```
+
+A relative `RISCQ_CONFIG` is found from the current directory or from the `risc-q/` root. Other bitstream projects
+named in the run scripts: `riscvsoc-bd-qick-2gen-explore` (`twogen_v6/run_v6.sh`'s default, WNS +0.061 ns) and
+`riscvsoc-bd-qick-2loop-fast-explore` (`slot_tables/plot_board.py`). Their exact config and directive aren't
+recorded in the repo.
 
 Notes:
 

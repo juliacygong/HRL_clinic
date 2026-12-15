@@ -83,7 +83,7 @@ default ZCU216 firmware (found by the team's channel scan in `~/jupyter_notebook
 | JDK + mill (SpinalHDL RTL generation) | `~/.local/opt/jdk`, `~/.local/bin/mill` | `export JAVA_HOME=$HOME/.local/opt/jdk PATH=$JAVA_HOME/bin:$HOME/.local/bin:$PATH` |
 | RISC-V LLVM toolchain | `~/.local/opt/riscv-llvm/riscv/bin` | riscv-collab `riscv64-elf-ubuntu-24.04-llvm` release 2026.10.21 (clang 22.1.8); gives `riscv64-unknown-elf-{clang,objcopy,nm}` |
 | Python venv for the compiler / plots | `~/.local/opt/qickrv-venv` | `numpy scipy matplotlib nbformat nbclient ipykernel serpent Pyro5 tqdm` (the system Python has no numpy) |
-| `compiler` branch checkout | `~/HRL_clinic_compiler` (git worktree, detached at `origin/compiler`) | the RISC-V backend for QICK's Python API (`qick_lib/qick/asm_riscv.py`) |
+| RISC-V compiler | in this repo: `qick_lib/qick/asm_riscv.py`, `asm_v2_riscv.py` | the RISC-V backend for QICK's Python API (it used to need a separate `compiler` worktree) |
 
 Toolchain install (no root needed):
 
@@ -94,7 +94,6 @@ mkdir -p ~/.local/opt/riscv-llvm && tar -xJf riscv64-elf-ubuntu-24.04-llvm.tar.x
 rm -rf $D
 python3 -m venv ~/.local/opt/qickrv-venv
 ~/.local/opt/qickrv-venv/bin/pip install numpy scipy matplotlib nbformat nbclient ipykernel serpent Pyro5 tqdm
-git -C ~/HRL_clinic worktree add --detach ../HRL_clinic_compiler origin/compiler
 ```
 
 Nothing needs installing on the board: everything there runs in the PYNQ image's own venv (`pynq`, `xrfclk`,
@@ -146,7 +145,7 @@ Opening the live project normally while a batch build runs broke a build before 
 Open it read-only instead:
 
 ```bash
-echo 'open_project -read_only /home/jgong/HRL_clinic/risc-q/build/riscvsoc-bd-qick-lb/riscvsoc_bd_qick_lb.xpr' > /tmp/ro.tcl
+echo 'open_project -read_only $HOME/HRL_clinic/risc-q/build/riscvsoc-bd-qick-lb/riscvsoc_bd_qick_lb.xpr' > /tmp/ro.tcl
 vivado -mode gui -source /tmp/ro.tcl
 ```
 
@@ -262,13 +261,13 @@ All PL accesses are single 32-bit beats: wide reads of the SoC window DECERR (se
 
 ## 5. Programs: compiling a tprocv2 demo for RISC-Q
 
-The compiler team's backend (`compiler` branch, commit ≥ `00d1501a`) runs QICK's own v2 Python API and emits RISC-V
+The compiler team's backend (`qick_lib/qick/asm_riscv.py`) runs QICK's own v2 Python API and emits RISC-V
 assembly, an ELF, a flat `.bin`, and one `<prog>_gen<N>.env` per generator with envelopes (int16 I,Q pairs from
 table address 0, exactly the words the gen's table loader takes). `programs/compile_mpp.py` runs the notebook's
 setup cells and its `MultiPulseProgram` cell headlessly, with overrides:
 
 ```bash
-C=~/HRL_clinic_compiler; P=~/HRL_clinic/risc-q/board-bringup/programs
+C=~/HRL_clinic; P=$C/risc-q/board-bringup/programs
 export PATH=$HOME/.local/opt/riscv-llvm/riscv/bin:$PATH PYTHONPATH=$C/qick_lib:$C/risc-q/software
 cd $C/qick_riscv_demos/tprocv2
 ~/.local/opt/qickrv-venv/bin/python $P/compile_mpp.py 00_intro.ipynb $P/MultiPulseProgram_loopback \
@@ -438,7 +437,8 @@ risc-q/board-bringup/
 └── results/                 captures, QICK baselines and comparison figures (README inside); qick16/ = 16-gen build
 ```
 
-Raw board captures (CSV) aren't committed. The scripts above regenerate them on the board.
+Raw board captures (CSV) aren't committed, apart from a few in `results/` and `slot_tables/data/` that plot scripts
+read. Rerun the capture scripts on the board to regenerate the rest.
 
 Board side: `~xilinx/riscq-bringup/` (smoke-test build) and `~xilinx/riscq-bringup-lb/` (loopback build, with
 `results/`). Build products: `risc-q/build/riscvsoc-bd-qick{,-lb}/` (git-ignored).

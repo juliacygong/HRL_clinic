@@ -4,7 +4,7 @@
 # ADC 0_226 = robs(0).   BUILD=<build dir> BOARD_PW=... ./run_s32.sh
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BB=/home/galencar/HRL_clinic/risc-q/board-bringup
+BB="$(cd "$HERE/.." && pwd)"
 BOARD="${BOARD_HOST:-xilinx@192.168.2.99}"
 REMOTE=riscq-fast
 BUILD="${BUILD:?set BUILD to the build dir}"

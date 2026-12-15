@@ -76,6 +76,14 @@ else
   CONFIG="${RISCQ_CONFIG:-$REPO_DIR/software/configs/zcu216-14q.json}"
   PROJ="${RISCQ_PROJ_NAME:-riscvsoc-bd}"
 fi
+# A relative config path is taken from the current directory if it exists there, else from the risc-q root
+# (so the usage examples above work from any directory); the RTL step runs from the risc-q root, so pass it absolute.
+case "$CONFIG" in
+  /*) ;;
+  *) if [ -f "$CONFIG" ]; then CONFIG="$(cd "$(dirname "$CONFIG")" && pwd)/$(basename "$CONFIG")"
+     else CONFIG="$REPO_DIR/$CONFIG"; fi ;;
+esac
+[ -f "$CONFIG" ] || { echo "[riscvsoc-bd] config not found: $CONFIG" >&2; exit 1; }
 # Clock plan from the config (env wins): "dsp_freq_hz" -> RISCQ_DSP_FREQ (dspClk), "adc_batch" -> RISCQ_ADC_BATCH
 # (ADC lanes per dsp cycle; ADC rate = adc_batch x dsp), "gen_freq_hz" -> RISCQ_GEN_FREQ (QICK gens). Every
 # config before the QICK-clock one has dsp 500 MHz / 4 lanes / no gen key, i.e. the old defaults.

@@ -185,8 +185,8 @@ the loop.
 | `RISCQ_XCOM_BASEADDR` | `0x9000_0000` | AXI-Lite base on the SmartConnect |
 | `RiscvSoc(withAccel)` | `false` | add the accelerator socket and its `accelIn` port |
 
-> **Note on the XCOM default.** `inc/config.tcl` currently sets `WITH_XCOM 1`, which contradicts the
-> OFF-by-default intent stated two lines above it in the same file. See the review note on the open PR.
+> **XCOM default.** `inc/config.tcl` sets `WITH_XCOM 0`: XCOM is off unless `RISCQ_WITH_XCOM=1`, so the default
+> build is the board-tested one.
 
 The `SYNC` and `DEBUG` generics are pinned to 1 in both the blackbox and the block design.
 

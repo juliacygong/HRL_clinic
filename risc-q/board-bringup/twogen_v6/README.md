@@ -12,8 +12,9 @@ RISC-Q (compiled with the RISC-V compiler) or QICK tProc v2.
 | `run_2loop.sh` | two cables, both gens in every run: gen 0 (100 MHz) DAC 3_228 → ADC 2_226, gen 1 (200 MHz) DAC 1_228 → ADC 0_226 | `software/configs/zcu216-qick-1q-2loop.json` | `data_2loop/` |
 | `qick_v6_2loop.py` with `MR_CH=1` | as `run_2loop.sh` | — | `data_jitter/` (QICK run-to-run jitter) |
 
-`run_2loop.sh` also runs the QICK-clock build (`zcu216-qick-1q-2loop-qickclk.json`). The header of the script has
-the command.
+`run_2loop.sh` can also run the QICK-clock build (`zcu216-qick-1q-2loop-qickclk.json`); the header of the script
+has the command. It needs a program compiled for those clocks (`programs/train1_qickclk`), which isn't committed,
+and no QICK-clock results are committed.
 
 ## Results (`data_2loop/summary.txt`, 40 runs per ADC)
 
@@ -30,7 +31,7 @@ the command.
 
 ## Figures
 
-The plot scripts write to `../results/`:
+Each plot script takes its output path as an argument; `run_v6.sh` and `run_2loop.sh` write to `../results/`:
 
 | Script | Figure |
 |---|---|

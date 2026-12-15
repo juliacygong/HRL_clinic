@@ -14,15 +14,16 @@ This repo is a monorepo assembled from two upstreams (full history preserved):
 | `risc-q/`   | [RISC-Q](https://github.com/Wu-Quantum-Application-System-Group/RISC-Q) `refactor` (git subtree) | RISC-V core to integrate in place of `tprocv2`. |
 
 - QICK's original README is preserved as [`README_QICK.md`](README_QICK.md).
-- `risc-q/` was added with `git subtree`, so it is a normal part of the tree —
-  clone once and you have everything, no `--recursive` needed.
+- `risc-q/` was added with `git subtree`, so it is a normal part of the tree. Its dependencies (SpinalHDL,
+  rvls) and the emulator's (Verilator, PULP AXI) are git submodules, so clone with `--recursive` or run
+  `git submodule update --init --recursive`.
 
 ## Where things are (Fall 2026)
 
 | Path | What | README |
 |---|---|---|
 | `risc-q/src/riscq/` | The RISC-Q SoC in SpinalHDL, including the QICK integration: WaveWordBridge → `axis_cdcsync_v1` → `sg_translator` → QICK `axis_signal_gen_v6`, PulseParamBuffer slot tables, XCOM | [`risc-q/docs/`](risc-q/docs/README.md) |
-| `risc-q/software/configs/` | SoC configurations, one JSON per design (1, 2 or 16 QICK generators; 500 MHz or QICK clocks) | [design table](risc-q/vivado-scripts/riscvsoc-bd/README.md#qick-designs-riscq_qick1) |
+| `risc-q/software/configs/` | SoC configurations, one JSON per design (2 or 16 QICK generators; 500 MHz or QICK clocks) | [design table](risc-q/vivado-scripts/riscvsoc-bd/README.md#qick-designs-riscq_qick1) |
 | `risc-q/vivado-scripts/riscvsoc-bd/` | ZCU216 bitstream flow (Vivado 2024.1): `RISCQ_QICK=1` for the QICK designs, `RISCQ_WITH_XCOM=1` for the board link | [README](risc-q/vivado-scripts/riscvsoc-bd/README.md) |
 | `risc-q/board-bringup/` | Flashing, running and measuring on the ZCU216 against QICK tProc v2: loopback, two generators, slot tables, phase reset, 16 generators, site-visit demo | [README](risc-q/board-bringup/README.md) |
 | `qick_lib/qick/asm_riscv.py`, `asm_v2_riscv.py` | RISC-V compiler: QICK v2 Python API → RISC-V assembly for RISC-Q (slot tables, computed sweeps, post-pass optimizer) | — |
@@ -43,12 +44,14 @@ This repo is a monorepo assembled from two upstreams (full history preserved):
   the board
   ([`risc-q/docs/soc/XcomBringup.md`](risc-q/docs/soc/XcomBringup.md)).
 
-Raw measurement and simulation data isn't committed. The scripts next to each result regenerate it.
+Most raw measurement and simulation data isn't committed (figures, summaries and the scripts are). The
+exceptions are the small data sets that plot scripts or demos read: `risc-q/board-bringup/slot_tables/data/`,
+the site-visit demo cache and a few CSVs in `risc-q/board-bringup/results/`.
 
 ## Working with the code
 
 ```bash
-git clone https://github.com/juliacygong/HRL_clinic.git
+git clone --recursive https://github.com/juliacygong/HRL_clinic.git
 cd HRL_clinic
 ```
 

@@ -2,7 +2,8 @@
 
 Figures and small data files from the ZCU216 measurements, grouped by experiment. The write-up for each
 experiment is in the README linked in its section. Raw captures (CSV) aren't committed, except the few listed
-below that the plot scripts read.
+below that the plot scripts read. Some figures (marked below) have no committed script; they were made from
+the raw captures at the time.
 
 ## Single-generator loopback (Oct 2026): [`../README.md` §7](../README.md#7-results)
 
@@ -10,12 +11,14 @@ below that the plot scripts read.
   envelopes loaded.
 - `qick_baseline.{csv,png}`, `qick_baseline_meta.json`: QICK tProc v2 reference capture.
 - `riscq_{noenv,env,A_noenv_after,B_env_again}.csv`: RISC-Q captures, 10 runs each.
-- `riscq_vs_tprocv2_{mean,normalized,IQ_I_Q}.png`, `riscq_runs_over_tprocv2.png`, `compare_riscq_vs_tprocv2.png`.
+- `riscq_vs_tprocv2_{mean,normalized,IQ_I_Q}.png`, `riscq_runs_over_tprocv2.png`, `compare_riscq_vs_tprocv2.png`
+  (no committed script).
 
 ## Phase reset
 
 The `MultiPulseProgram_phrst{,_ro}` programs (`../programs/`), with QICK's run as reference
-(`qick_phrst_meta.json`: gen 14, 500 MHz, gain 0.1).
+(`qick_phrst_meta.json`: gen 14, 500 MHz, gain 0.1, from a board notebook `nb_phrst.ipynb` that isn't in the
+repo). The phase-reset figures have no committed plot script.
 
 - `riscq_phrst_10runs.png`, `phrst_vs_control.png`: 10 runs with phase reset, against a control run without it.
 - `compare_phrst_aligned.png`, `compare_phrst_rawmean.png`: aligned and raw-mean comparison with QICK.
@@ -24,14 +27,17 @@ The `MultiPulseProgram_phrst{,_ro}` programs (`../programs/`), with QICK's run a
 
 ## 10-run rerun on DAC 3_228 → ADC 2_226: `rerun_10run/`
 
-`plot_rerun.py` reruns the single-generator, phase-reset comparison (`riscq_vs_tprocv2_mean.png`) with both
-designs on QICK gen 3 (`axis_signal_gen_v6`), averaging 10 runs or using 1 run. The `_rotated` versions rotate
-RISC-Q's IQ onto QICK's by one angle measured on the const pulse.
+`plot_rerun.py` plots a rerun of the single-generator, phase-reset comparison (`riscq_vs_tprocv2_mean.png`) with
+both designs on QICK gen 3 (`axis_signal_gen_v6`), averaging 10 runs or using 1 run. The `_rotated` versions rotate
+RISC-Q's IQ onto QICK's by one angle measured on the const pulse. It reads raw captures (`riscq_adc2.csv`,
+`qick_v6.csv`) that aren't committed.
 
 ## Two generators: [`../twogen_v6/README.md`](../twogen_v6/README.md)
 
 - `twogen_board_v6_*`: v6-vs-v6 runs on one cable (`run_v6.sh`).
 - `twogen_board_2loop_*`: both generators cabled, one run plays both (`run_2loop.sh`).
+- `twogen_board_riscq_vs_tprocv2.png`, `twogen_board_gen0_riscq_vs_tprocv2.png`: the earlier two-generator board
+  test (`twogen_board/`).
 - `qick_vs_riscq_jitter_histogram.png`: run-to-run timing spread.
 - `twogen_board/`: the earlier two-generator board test. It has the compile scripts, the `mp2_ro` and `sw_ro`
   programs, and the QICK runs (`qick_v6.py`, `qick_2sg_r1.py`). `cmp0.py`, `cmp2.py` and `an_q.py` are the

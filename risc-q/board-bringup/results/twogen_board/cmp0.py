@@ -3,7 +3,8 @@ import numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
-sys.path.insert(0,'/home/galencar/HRL_clinic/risc-q/board-bringup')
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from plot_compare import read_riscq
 OUT=sys.argv[1]; F=100.0
 meta,t,_,runs=read_riscq('rq_dac14_a.csv'); t=t[:4000]; runs=runs[:,:4000].astype(float)

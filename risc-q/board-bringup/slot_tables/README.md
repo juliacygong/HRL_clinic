@@ -5,8 +5,8 @@ not rewrite pulse parameters fast enough, so pulses fired late or were cut short
 work fixes that in the RTL and the compiler, and makes RISC-Q issue pulses faster than tProc v2, measured on the
 same ZCU216 board.
 
-The compiler half lives on the `compiler` branch line (`qick_lib/qick/asm_v2_riscv.py`, `asm_riscv.py`), pushed
-as `compiler-slot-tables`. This branch has the hardware, tools, programs, data and figures.
+The compiler half is `qick_lib/qick/asm_v2_riscv.py` and `asm_riscv.py` (from the `compiler-slot-tables` branch, now
+merged). This folder has the hardware notes, tools, programs, data and figures.
 
 ## Hardware (risc-q RTL)
 
@@ -35,7 +35,7 @@ Simulation and board tools:
 - `bringup.py --qick-status`: clears the flags before each run, reads them after, saves them in the CSV.
 - `software/riscq/map.py`: address constants for all of the above.
 
-## Compiler (on `compiler-slot-tables`)
+## Compiler (`qick_lib/qick/asm_riscv.py`, `asm_v2_riscv.py`)
 
 - Each waveform gets its own slot, written once at program start; a pulse is then one store.
 - Slot cache for more than 32 waveforms on one generator (they rotate through a few slots).

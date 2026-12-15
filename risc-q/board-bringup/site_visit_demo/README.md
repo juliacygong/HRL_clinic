@@ -9,7 +9,7 @@ RISC-Q core on the ZCU216 and plots the loopback captures with a scheduled-vs-me
 4. A pulse train you can edit live
 
 Run it on the lab server with the `~/.local/opt/qickrv-venv` Python as the kernel, from this folder (the notebook
-imports `riscq_demo.py` from here). It uses the compiler checkout at `~/HRL_clinic_compiler` and the bitstream
+imports `riscq_demo.py` from here). It uses the compiler in this repo (or `~/HRL_clinic_compiler` if this repo has none) and the bitstream
 `risc-q/build/riscvsoc-bd-qick-2loop-s32st-spread`; override with `RISCQ_COMPILER` / `RISCQ_BUILD`.
 
 Board: the first run copies the bitstream and programs the FPGA and clocks (about 30 s); later runs take a few

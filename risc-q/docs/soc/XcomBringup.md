@@ -50,7 +50,7 @@ address is deliberately **outside** the SoC's `0x8000_0000 + 0x1000_0000` window
 
 ### Composing with the QICK gen_v6 variant
 
-This branch sits on `waveword-bridge`, whose `RISCQ_QICK=1` variant drives QICK `axis_signal_gen_v6`
+The `RISCQ_QICK=1` variant (from `waveword-bridge`, now merged) drives QICK `axis_signal_gen_v6`
 gens from the core and selects `software/configs/zcu216-qick-1q.json`. The two flags compose, and the
 combination is the one worth building:
 

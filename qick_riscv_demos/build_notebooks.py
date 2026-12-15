@@ -1,4 +1,4 @@
-"""Copy ../qick_demos/*.ipynb to this folder with the minimum changes needed to target a RISC-Q core.
+"""Copy ../docs/qick_demos/*.ipynb to this folder with the minimum changes needed to target a RISC-Q core.
 Every difference from the originals is listed in EDITS (old text -> new text, per notebook), so the diff is explicit.
 Outputs are cleared."""
 import json
@@ -11,7 +11,7 @@ ROOT = next((Path(c) for c in (os.environ.get("QICK_REPO"), HERE.parent, HERE.pa
              if c and (Path(c) / "qick_lib").exists()), None)
 if ROOT is None:
     sys.exit("cannot find the repo: set QICK_REPO to the HRL_clinic checkout")
-SRC = ROOT / "qick_demos"
+SRC = ROOT / "docs" / "qick_demos"
 DST = HERE
 
 import re
