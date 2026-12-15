@@ -2,13 +2,17 @@
 
 Module reference for **riscq** — an analog signal-processing SoC in SpinalHDL: one or more RISC-V
 control processors driving hardware that generates and decodes analog signals, on a Xilinx UltraScale+
-RFSoC (`xczu49dr`, ZCU216). For the project overview and working conventions, start with the top-level
-[`CLAUDE.md`](../CLAUDE.md).
+RFSoC (`xczu49dr`, ZCU216). For the project overview, start with the clinic repo's top-level
+[`README.md`](../../README.md).
 
 Each page below documents one module/component/plugin — what it is for, where it fits, the design
 rationale and contracts, the interface, how to build/simulate it, and how it is verified. Read the
 **area overviews** first (linked at the top of each section); they explain the architecture the
 individual modules plug into.
+
+**Getting started:** [TESTING.md](TESTING.md) (how to run the simulations and tests) ·
+[WSL2 setup](misc/wsl2-setup.md) · [macOS setup](misc/macos-setup.md) · the QICK build flow and design configs
+in [`vivado-scripts/riscvsoc-bd/README.md`](../vivado-scripts/riscvsoc-bd/README.md).
 
 ---
 
@@ -120,15 +124,16 @@ ZCU216 Vivado flows that consume these designs are documented in
 
 ## Control-software framework — `docs/software/`
 
-The host/firmware framework that writes, loads, drives, and reads back the SoC (design specs). **Start
-with the [software framework overview](software/README.md).**
+The host/firmware framework that writes, loads, drives, and reads back the SoC (design specs). These pages come
+from upstream RISC-Q and were not imported into this repo; the code and its README are in
+[`software/`](../software/README.md), and the QICK builds' address map is `software/riscq/map.py`.
 
 | Doc | What |
 |---|---|
-| [01 — hardware contract](software/01-hardware-contract.md) | The memory map + fixed-point encodings (single source of truth) |
-| [02 — firmware](software/02-firmware.md) | `libriscq` bare-metal C library + build |
-| [03 — driver](software/03-driver.md) | The `Driver` ABC, backends, and `Soc` facade |
-| [04 — pulse & program](software/04-pulse-and-program.md) | Envelope generation + the sequence DSL |
-| [05 — remote](software/05-remote.md) | Pyro5 server / proxy |
-| [06 — co-sim](software/06-cosim.md) | cocotb backend + qutip ADC injection |
-| [board server](software/board-server.md) | Running riscq on the ZCU216: offline install, bundles, `riscq-board-server`, `RemoteDriver` |
+| 01 — hardware contract | The memory map + fixed-point encodings (single source of truth) |
+| 02 — firmware | `libriscq` bare-metal C library + build |
+| 03 — driver | The `Driver` ABC, backends, and `Soc` facade |
+| 04 — pulse & program | Envelope generation + the sequence DSL |
+| 05 — remote | Pyro5 server / proxy |
+| 06 — co-sim | cocotb backend + qutip ADC injection |
+| board server | Running riscq on the ZCU216: offline install, bundles, `riscq-board-server`, `RemoteDriver` |

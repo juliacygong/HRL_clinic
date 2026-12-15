@@ -17,6 +17,7 @@ Later work, each with its own README:
 | [`results/`](results/README.md) | Every board capture and figure, including phase reset and the 10-run rerun | measured |
 | [`results/qick16/`](results/qick16/README.md) | 16 signal generators on one RISC-Q core | simulation passes, timing not closed, not on the board (Dec 2026) |
 | [`site_visit_demo/`](site_visit_demo/README.md) | Site-visit notebooks: pulse train and multi-pulse demos | ready to run |
+| `dcache_bench/` | Optional L1 data cache benchmark ([results](../docs/soc/DataCache-results.md)) | measured (Dec 2026) |
 
 The design configs and build commands are listed in
 [`vivado-scripts/riscvsoc-bd/README.md`](../vivado-scripts/riscvsoc-bd/README.md#qick-designs-riscq_qick1).
@@ -434,6 +435,7 @@ risc-q/board-bringup/
 ├── twogen_v6/               two-generator board comparison (README inside)
 ├── twogen_board/            the earlier two-generator board test: compile, QICK-run and analysis scripts, programs
 ├── rerun_10run/             plot script for the 10-run rerun (figures in results/rerun_10run/)
+├── dcache_bench/            data-cache board benchmark (bench_board.py, programs); see docs/soc/DataCache-results.md
 ├── slot_tables/             slot tables: RTL notes, programs, board data, figures (README inside)
 ├── site_visit_demo/         site-visit demo notebooks (README inside)
 └── results/                 captures, QICK baselines and comparison figures (README inside); qick16/ = 16-gen build

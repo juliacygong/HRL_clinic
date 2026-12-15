@@ -74,6 +74,8 @@ Notes:
   forces QICK's DAC rate on any config, and the board's `dac_clk` must then be QICK's 245.76 MHz reference.
 - With more than 16 AXI ports (the 16-gen build), the gens' registers go on a second SmartConnect
   (`qick_smartconnect`) behind one port of the first.
+- **Data cache:** `RISCQ_DCACHE=<sets>x<wordsPerLine>` (e.g. `256x1`) adds the optional L1 data cache to every core
+  during RTL generation; unset gives the cacheless design. See [`docs/soc/DataCache.md`](../../docs/soc/DataCache.md).
 - **XCOM** (QICK's board-to-board link) is opt-in: `RISCQ_WITH_XCOM=1` adds it beside the SoC, looped back in
   fabric by default. `RISCQ_XCOM_LOOPBACK=0` brings the link out to the PMOD pins. See
   [`docs/soc/Xcom.md`](../../docs/soc/Xcom.md) and [`docs/soc/XcomBringup.md`](../../docs/soc/XcomBringup.md).

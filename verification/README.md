@@ -5,9 +5,9 @@ check.
 
 | Folder | What it checks | Method | Start with |
 |---|---|---|---|
-| [`timing/`](timing/) | When commands are accepted, when pulses start, and in what order: QICK reference vs native RISC-Q | simulation, rule-by-rule timing contract | `riscq_vs_qick_report.txt`, `timing_contract.txt`, `TIMING_PLAN.md` |
-| [`control_signals/`](control_signals/) | Signal-generator and readout control signals against golden tProc traces | trace comparison | `ctrl_sg_cmp.py`, `ctrl_ro_cmp.py`, `golden/` |
-| [`e2e/`](e2e/) | Compiler end to end: a QICK v2 Python program compiled to RISC-V makes the same pulses as on tProc v2 (QICKEmu) | differential testing | `PLAN.md`, `compare.py` |
+| [`timing/`](timing/README.md) | When commands are accepted, when pulses start, and in what order: QICK reference vs native RISC-Q | simulation, rule-by-rule timing contract | [`README.md`](timing/README.md), `riscq_vs_qick_report.txt` |
+| [`control_signals/`](control_signals/README.md) | Signal-generator and readout control signals against golden tProc traces | trace comparison | `ctrl_sg_cmp.py`, `ctrl_ro_cmp.py`, `golden/` |
+| [`e2e/`](e2e/RESULTS.md) | Compiler end to end: a QICK v2 Python program compiled to RISC-V makes the same pulses as on tProc v2 (QICKEmu) | differential testing | [`RESULTS.md`](e2e/RESULTS.md), then `PLAN.md` |
 | [`bridge_formal/`](bridge_formal/README.md) | WaveWordBridge (RISC-Q → QICK adapter) timing, integrity and translation | SymbiYosys formal | `README.md` |
 
 Related checks elsewhere:

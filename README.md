@@ -22,12 +22,13 @@ This repo is a monorepo assembled from two upstreams (full history preserved):
 
 | Path | What | README |
 |---|---|---|
-| `risc-q/src/riscq/` | The RISC-Q SoC in SpinalHDL, including the QICK integration: WaveWordBridge → `axis_cdcsync_v1` → `sg_translator` → QICK `axis_signal_gen_v6`, PulseParamBuffer slot tables, XCOM | [`risc-q/docs/`](risc-q/docs/README.md) |
+| `risc-q/src/riscq/` | The RISC-Q SoC in SpinalHDL, including the QICK integration: WaveWordBridge → `axis_cdcsync_v1` → `sg_translator` → QICK `axis_signal_gen_v6`, PulseParamBuffer slot tables, XCOM, optional L1 data cache | [`risc-q/docs/`](risc-q/docs/README.md), [testing guide](risc-q/docs/TESTING.md) |
+| `risc-q/software/` | Host-side Python (`riscq.map` address map, board drivers) and the SoC configs | [README](risc-q/software/README.md) |
 | `risc-q/software/configs/` | SoC configurations, one JSON per design (2 or 16 QICK generators; 500 MHz or QICK clocks) | [design table](risc-q/vivado-scripts/riscvsoc-bd/README.md#qick-designs-riscq_qick1) |
 | `risc-q/vivado-scripts/riscvsoc-bd/` | ZCU216 bitstream flow (Vivado 2024.1): `RISCQ_QICK=1` for the QICK designs, `RISCQ_WITH_XCOM=1` for the board link | [README](risc-q/vivado-scripts/riscvsoc-bd/README.md) |
 | `risc-q/board-bringup/` | Flashing, running and measuring on the ZCU216 against QICK tProc v2: loopback, two generators, slot tables, phase reset, 16 generators, site-visit demo | [README](risc-q/board-bringup/README.md) |
 | `qick_lib/qick/asm_riscv.py`, `asm_v2_riscv.py` | RISC-V compiler: QICK v2 Python API → RISC-V assembly for RISC-Q (slot tables, computed sweeps, post-pass optimizer) | — |
-| `qick_riscv_demos/` | QICK v2 demo notebooks compiled for RISC-Q | — |
+| `qick_riscv_demos/` | QICK demo notebooks adapted to compile for RISC-Q | [README](qick_riscv_demos/README.md) |
 | `emulator/` | QICKEmu: Verilator simulation of the QICK firmware for running programs without the board | [README](emulator/README.md) |
 | `verification/` | RISC-Q vs tProc v2: timing contract, control signals, compiler end to end, WaveWordBridge formal | [README](verification/README.md) |
 | `firmware/formal/` | Formal verification of `axis_signal_gen_v6` and tProc v2 → sg_v6 | [README](firmware/formal/README.md) |
@@ -40,6 +41,9 @@ This repo is a monorepo assembled from two upstreams (full history preserved):
   it issues pulses faster than tProc v2.
 - **16 generators on one core:** passes in simulation and places in Vivado, but timing doesn't close yet and it
   hasn't run on the board ([details](risc-q/board-bringup/results/qick16/README.md)).
+- **Optional L1 data cache** (`RISCQ_DCACHE=<sets>x<words>`, off by default): runs code that reuses RAM 1.34×
+  faster on the board, with all 13 QICK demos cycle-identical to the cacheless core
+  ([results](risc-q/docs/soc/DataCache-results.md)).
 - **XCOM board link:** verified in simulation and builds through Vivado synthesis; opt-in, not yet tested on
   the board
   ([`risc-q/docs/soc/XcomBringup.md`](risc-q/docs/soc/XcomBringup.md)).
